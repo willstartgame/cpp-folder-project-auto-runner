@@ -8,8 +8,26 @@
     "vscode": "^1.120.0"
   },
   "categories": [
+    "Programming Languages",
+    "Keymaps",
     "Other"
   ],
+  "keywords": [
+    "cpp",
+    "c++",
+    "compiler",
+    "runner",
+    "auto-run"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Willliu/cpp-folder-project-auto-runner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Willliu/cpp-folder-project-auto-runner/issues"
+  },
+  "homepage": "https://github.com/Willliu/cpp-folder-project-auto-runner#readme",
   "activationEvents": [
     "onLanguage:cpp"
   ],
@@ -17,18 +35,68 @@
   "contributes": {
     "commands": [
       {
-        "command": "cpp-auto-runner.run",
-        "title": "C++ Auto Runner: 編譯並執行全部 C++",
+        "command": "cpp-auto-runner.runActiveFile",
+        "title": "C++ Auto Runner: 編譯並執行當前檔案",
         "icon": "$(play)"
+      },
+      {
+        "command": "cpp-auto-runner.runFolder",
+        "title": "C++ Auto Runner: 編譯並執行整個資料夾",
+        "icon": "$(play-all)"
       }
     ],
     "keybindings": [
       {
-        "command": "cpp-auto-runner.run",
+        "command": "cpp-auto-runner.runActiveFile",
         "key": "ctrl+f5",
         "when": "editorLangId == cpp"
+      },
+      {
+        "command": "cpp-auto-runner.runFolder",
+        "key": "ctrl+shift+f5",
+        "when": "editorLangId == cpp"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "C++ Auto Runner Configuration",
+      "properties": {
+        "cpp-auto-runner.compiler": {
+          "type": "string",
+          "default": "g++",
+          "description": "C++ 編譯器指令 (例如 g++, clang++) / C++ compiler command"
+        },
+        "cpp-auto-runner.compilerFlags": {
+          "type": "string",
+          "default": "-std=c++17 -Wall",
+          "description": "編譯器附加參數/旗標 (例如 -std=c++17 -Wall) / Additional compiler flags"
+        },
+        "cpp-auto-runner.outputName": {
+          "type": "string",
+          "default": "main",
+          "description": "編譯整個資料夾時產生的執行檔主檔名 (在 Windows 會自動加上 .exe) / Output binary name for folder compilation"
+        },
+        "cpp-auto-runner.showRunActiveFileButton": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在狀態列顯示「編譯並執行當前檔案」按鈕 / Show 'Compile & Run Active File' button on the status bar"
+        },
+        "cpp-auto-runner.showRunFolderButton": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在狀態列顯示「編譯並執行整個資料夾」按鈕 / Show 'Compile & Run Whole Folder' button on the status bar"
+        },
+        "cpp-auto-runner.saveAllBeforeRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "執行前是否自動儲存所有未儲存的檔案 / Save all open files before compiling and running"
+        },
+        "cpp-auto-runner.clearTerminal": {
+          "type": "boolean",
+          "default": true,
+          "description": "執行前是否先清空終端機內容 / Clear terminal screen before compilation and running"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
