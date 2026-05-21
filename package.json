@@ -3,7 +3,7 @@
   "name": "cpp-folder-project-auto-runner",
   "displayName": "C++ Folder Project Auto Runner",
   "description": "Auto save, compile all C++ files in the folder and run.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "engines": {
     "vscode": "^1.120.0"
   },
