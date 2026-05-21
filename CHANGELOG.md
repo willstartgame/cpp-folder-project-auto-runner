@@ -2,6 +2,17 @@
 
 All notable changes to the "cpp-folder-project-auto-runner" extension are documented below.
 
+## [0.0.3] - 2026-05-22
+### Added
+- **Dual Mode Support:** Added `activeFile` mode to compile and run only the currently active `.cpp` file.
+- **Dual Status Bar Buttons:** Added "Compile & Run Active File" button (Ctrl+F5).
+- **Smart Output Naming:** Automatically uses the filename as the output name in `activeFile` mode.
+- **Configuration Options:** Added `cpp-auto-runner.compileMode` to switch between `allFiles` and `activeFile`.
+
+### Changed
+- **Mode Handling:** Updated `runCppProject` core logic to support both compilation modes.
+- **UI Integration:** Enhanced `updateStatusBar` to show/hide buttons based on current mode and file language.
+
 ## [0.0.2] - 2026-05-21
 ### Added
 - **Dynamic Shell Detection:** Automatically detects terminal shells (**PowerShell**, **CMD**, or **Bash/Zsh/Fish**) instead of assuming based on OS.
