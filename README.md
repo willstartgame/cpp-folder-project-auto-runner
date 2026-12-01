@@ -6,7 +6,21 @@
 
 ## English
 
-A VS Code extension designed for C++ developers and students. It automatically saves files, detects your OS and terminal shell (**PowerShell**, **CMD**, or **Bash/Zsh/Fish**), and gives you dedicated status bar buttons to **Compile & Run** or **Run without recompiling** for both single files and whole folders!
+> Learning C/C++ and tired of typing compiler commands in the terminal every single time?
+> Want VS Code to have one-click Compile & Run buttons just like a traditional C++ IDE?
+> Studying C++ OOP and want to quickly compile every file in a folder without wrestling with a `Makefile`?
+>
+> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and dedicated status bar buttons to **Compile & Run** or **Run without recompiling** for both single files and whole folders!
+
+### 🎯 Use Cases & Limitations
+
+* **Single-File Practice & Assignments (`Compile & Run File` / `Run File`):** Ideal for learning C++ basics, competitive programming, or homework folders where multiple `.cpp` files each have their own `main()`.
+* **Small Multi-File / OOP Projects (`Compile & Run Folder` / `Run Folder`):** Great for small OOP exercises where all `.cpp` and `.h` files live in one folder (e.g. `main.cpp`, `Player.cpp`, `Player.h`) and you want zero-config compilation without writing a `Makefile`.
+* **Quick Re-Runs (`Run File` / `Run Folder`):** Re-run an already-compiled executable with different test inputs without waiting for recompilation.
+
+> [!NOTE]
+> * **Currently supports `.cpp` files only** (activates when editing C++ files and compiles `*.cpp`).
+> * **Not recommended for large OOP projects:** Because **Folder Runner / Folder Compiler** does not maintain IDE project metadata, dependency graphs, or incremental build caches (`.o` object files) — it compiles all `*.cpp` files in the current directory from scratch on every build — it is **not well-suited for large multi-directory OOP projects** or projects requiring external libraries and incremental builds. For larger projects, please use **CMake**, **Makefile**, or a full IDE.
 
 ### ✨ Key Features
 * **💾 Auto-Save Before Compile (Optional):** Automatically saves all unsaved documents before compiling, preventing you from running outdated builds.
@@ -72,7 +86,21 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 
 ## 繁體中文
 
-這是一個專為 C++ 開發者與學生設計的 VS Code 擴充功能。它可以自動存檔、偵測作業系統與終端機環境（**PowerShell**、**CMD** 或 **Bash/Zsh/Fish**），並在狀態列提供「**編譯並執行**」與「**不編譯直接執行**」按鈕，同時支援單一檔案與整個資料夾專案！
+> 在學 C/C++，懶得每次都要在 Terminal 打指令編譯？
+> 想讓 VS Code 像其他 C++ IDE 一樣，直接有編譯與執行按鈕？
+> 在學 C++ OOP，想快速編譯整個資料夾的所有檔案，但寫 `Makefile` 太麻煩？
+>
+> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在狀態列直接提供單一檔案與整個資料夾的「**編譯並執行**」及「**不編譯直接執行**」按鈕！
+
+### 🎯 使用情境與適用範圍
+
+* **單檔語法練習 / 刷題 / 作業（`編譯並執行檔案` / `執行檔案`）：** 適合資料夾內放了很多練習題、每個 `.cpp` 都有各自 `main()` 的情境，單獨編譯不怕重複定義衝突。
+* **中小型多檔 / C++ OOP 練習專案（`編譯並執行資料夾` / `執行資料夾`）：** 適合把 `main.cpp`、各類別的 `.cpp` 與 `.h` 放在同一個資料夾內的小型物件導向專案，免寫 `Makefile` 一鍵全部編譯執行。
+* **重複測資快速測試（`執行檔案` / `執行資料夾`）：** 沒改程式碼、只想用不同輸入多測幾次時，直接跑既有執行檔省去重編時間。
+
+> [!NOTE]
+> * **目前僅支援 `.cpp` 檔案**（僅在開啟 C++ 檔案時啟用，並編譯 `*.cpp`）。
+> * **大型 OOP 專案不太適用：** 由於 **Folder Runner / Folder Compiler** 不像傳統 IDE 或建置系統會保存專案設定檔、相依性追蹤或增量編譯紀錄（`.o` 檔），每次編譯都是將目前資料夾下的所有 `*.cpp` 重新一起編譯；因此**不適合大型、多層子資料夾、需要連結外部函式庫或講求增量編譯速度的 OOP 專案**。這類專案建議改用 **CMake**、**Makefile** 或完整的 C++ IDE。
 
 ### ✨ 核心功能
 * **💾 編譯前自動存檔（可選）：** 編譯時自動儲存所有未存檔的檔案，避免執行到舊程式碼。
