@@ -1,0 +1,20 @@
+{
+  "cmd.runActiveFile.title": "C++ Auto Runner: 編譯並執行當前檔案",
+  "cmd.runOnlyActiveFile.title": "C++ Auto Runner: 執行當前檔案（不編譯）",
+  "cmd.runFolder.title": "C++ Auto Runner: 編譯並執行整個資料夾",
+  "cmd.runOnlyFolder.title": "C++ Auto Runner: 執行整個資料夾（不編譯）",
+  "config.title": "C++ Auto Runner 設定",
+  "config.compiler.description": "C++ 編譯器指令（例如 g++、clang++）",
+  "config.compilerFlags.description": "編譯器附加參數 / 旗標（例如 -std=c++17 -Wall）",
+  "config.outputName.description": "編譯整個資料夾時產生的執行檔主檔名（在 Windows 會自動加上 .exe）",
+  "config.showRunActiveFileButton.description": "是否在狀態列顯示「編譯並執行檔案」按鈕",
+  "config.showRunOnlyActiveFileButton.description": "是否在狀態列顯示「執行檔案（不編譯）」按鈕",
+  "config.showRunFolderButton.description": "是否在狀態列顯示「編譯並執行資料夾」按鈕",
+  "config.showRunOnlyFolderButton.description": "是否在狀態列顯示「執行資料夾（不編譯）」按鈕",
+  "config.saveAllBeforeRun.description": "編譯執行前是否自動儲存所有未儲存的檔案",
+  "config.clearTerminal.description": "執行前是否先清空終端機內容",
+  "config.language.description": "狀態列按鈕與提示訊息的顯示語言",
+  "config.language.auto": "自動偵測 VS Code 介面語言（繁體中文環境顯示中文，其餘一律顯示英文）",
+  "config.language.en": "英文 (English)",
+  "config.language.zhTW": "繁體中文"
+}

@@ -1,0 +1,20 @@
+{
+  "cmd.runActiveFile.title": "C++ Auto Runner: Compile & Run Active File",
+  "cmd.runOnlyActiveFile.title": "C++ Auto Runner: Run Active File (No Compile)",
+  "cmd.runFolder.title": "C++ Auto Runner: Compile & Run Whole Folder",
+  "cmd.runOnlyFolder.title": "C++ Auto Runner: Run Whole Folder (No Compile)",
+  "config.title": "C++ Auto Runner Configuration",
+  "config.compiler.description": "C++ compiler command (e.g. g++, clang++)",
+  "config.compilerFlags.description": "Additional compiler flags (e.g. -std=c++17 -Wall)",
+  "config.outputName.description": "Output executable name for folder compilation (.exe is appended automatically on Windows)",
+  "config.showRunActiveFileButton.description": "Show 'Compile & Run File' button on the status bar",
+  "config.showRunOnlyActiveFileButton.description": "Show 'Run File' (without compiling) button on the status bar",
+  "config.showRunFolderButton.description": "Show 'Compile & Run Folder' button on the status bar",
+  "config.showRunOnlyFolderButton.description": "Show 'Run Folder' (without compiling) button on the status bar",
+  "config.saveAllBeforeRun.description": "Save all open files before compiling and running",
+  "config.clearTerminal.description": "Clear terminal screen before compilation and running",
+  "config.language.description": "UI language for status bar buttons and notifications",
+  "config.language.auto": "Follow VS Code display language (Traditional Chinese for zh-TW/zh-HK, English for all others)",
+  "config.language.en": "English",
+  "config.language.zhTW": "Traditional Chinese (繁體中文)"
+}

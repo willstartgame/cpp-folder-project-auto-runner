@@ -2,10 +2,10 @@
   "publisher": "Willliu",
   "name": "cpp-folder-project-auto-runner",
   "displayName": "C++ Folder Project Auto Runner",
-  "description": "Auto save, compile all C++ files in the folder and run.",
-  "version": "0.0.3",
+  "description": "Auto save, compile and run C++ files or whole folder projects directly in VS Code.",
+  "version": "0.1.0",
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.50.0"
   },
   "categories": [
     "Programming Languages",
@@ -22,12 +22,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Willliu/cpp-folder-project-auto-runner.git"
+    "url": "https://github.com/willstartgame/cpp-folder-project-auto-runner.git"
   },
   "bugs": {
-    "url": "https://github.com/Willliu/cpp-folder-project-auto-runner/issues"
+    "url": "https://github.com/willstartgame/cpp-folder-project-auto-runner/issues"
   },
-  "homepage": "https://github.com/Willliu/cpp-folder-project-auto-runner#readme",
+  "homepage": "https://github.com/willstartgame/cpp-folder-project-auto-runner#readme",
   "activationEvents": [
     "onLanguage:cpp"
   ],
@@ -36,13 +36,23 @@
     "commands": [
       {
         "command": "cpp-auto-runner.runActiveFile",
-        "title": "C++ Auto Runner: 編譯並執行當前檔案",
+        "title": "%cmd.runActiveFile.title%",
         "icon": "$(play)"
       },
       {
+        "command": "cpp-auto-runner.runOnlyActiveFile",
+        "title": "%cmd.runOnlyActiveFile.title%",
+        "icon": "$(debug-start)"
+      },
+      {
         "command": "cpp-auto-runner.runFolder",
-        "title": "C++ Auto Runner: 編譯並執行整個資料夾",
+        "title": "%cmd.runFolder.title%",
         "icon": "$(play-all)"
+      },
+      {
+        "command": "cpp-auto-runner.runOnlyFolder",
+        "title": "%cmd.runOnlyFolder.title%",
+        "icon": "$(run-all)"
       }
     ],
     "keybindings": [
@@ -58,42 +68,67 @@
       }
     ],
     "configuration": {
-      "title": "C++ Auto Runner Configuration",
+      "title": "%config.title%",
       "properties": {
         "cpp-auto-runner.compiler": {
           "type": "string",
           "default": "g++",
-          "description": "C++ 編譯器指令 (例如 g++, clang++) / C++ compiler command"
+          "description": "%config.compiler.description%"
         },
         "cpp-auto-runner.compilerFlags": {
           "type": "string",
           "default": "-std=c++17 -Wall",
-          "description": "編譯器附加參數/旗標 (例如 -std=c++17 -Wall) / Additional compiler flags"
+          "description": "%config.compilerFlags.description%"
         },
         "cpp-auto-runner.outputName": {
           "type": "string",
           "default": "main",
-          "description": "編譯整個資料夾時產生的執行檔主檔名 (在 Windows 會自動加上 .exe) / Output binary name for folder compilation"
+          "description": "%config.outputName.description%"
         },
         "cpp-auto-runner.showRunActiveFileButton": {
           "type": "boolean",
           "default": true,
-          "description": "是否在狀態列顯示「編譯並執行當前檔案」按鈕 / Show 'Compile & Run Active File' button on the status bar"
+          "description": "%config.showRunActiveFileButton.description%"
+        },
+        "cpp-auto-runner.showRunOnlyActiveFileButton": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showRunOnlyActiveFileButton.description%"
         },
         "cpp-auto-runner.showRunFolderButton": {
           "type": "boolean",
           "default": true,
-          "description": "是否在狀態列顯示「編譯並執行整個資料夾」按鈕 / Show 'Compile & Run Whole Folder' button on the status bar"
+          "description": "%config.showRunFolderButton.description%"
+        },
+        "cpp-auto-runner.showRunOnlyFolderButton": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showRunOnlyFolderButton.description%"
         },
         "cpp-auto-runner.saveAllBeforeRun": {
           "type": "boolean",
           "default": true,
-          "description": "執行前是否自動儲存所有未儲存的檔案 / Save all open files before compiling and running"
+          "description": "%config.saveAllBeforeRun.description%"
         },
         "cpp-auto-runner.clearTerminal": {
           "type": "boolean",
           "default": true,
-          "description": "執行前是否先清空終端機內容 / Clear terminal screen before compilation and running"
+          "description": "%config.clearTerminal.description%"
+        },
+        "cpp-auto-runner.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "zh-TW"
+          ],
+          "enumDescriptions": [
+            "%config.language.auto%",
+            "%config.language.en%",
+            "%config.language.zhTW%"
+          ],
+          "default": "auto",
+          "description": "%config.language.description%"
         }
       }
     }
@@ -109,7 +144,7 @@
   "devDependencies": {
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.19.19",
-    "@types/vscode": "^1.85.0",
+    "@types/vscode": "^1.50.0",
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^2.5.2",
     "eslint": "^9.39.3",
