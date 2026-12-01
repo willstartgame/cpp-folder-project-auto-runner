@@ -2,8 +2,8 @@
   "publisher": "Willliu",
   "name": "cpp-folder-project-auto-runner",
   "displayName": "C++ Folder Project Auto Runner",
-  "description": "Auto save, compile and run C++ files or whole folder projects directly in VS Code.",
-  "version": "0.1.0",
+  "description": "Auto save, compile and run C/C++ files or whole folder projects directly in VS Code.",
+  "version": "0.2.0",
   "engines": {
     "vscode": "^1.50.0"
   },
@@ -13,8 +13,11 @@
     "Other"
   ],
   "keywords": [
+    "c",
     "cpp",
     "c++",
+    "gcc",
+    "g++",
     "compiler",
     "runner",
     "auto-run"
@@ -29,7 +32,8 @@
   },
   "homepage": "https://github.com/willstartgame/cpp-folder-project-auto-runner#readme",
   "activationEvents": [
-    "onLanguage:cpp"
+    "onLanguage:cpp",
+    "onLanguage:c"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -38,6 +42,11 @@
         "command": "cpp-auto-runner.runActiveFile",
         "title": "%cmd.runActiveFile.title%",
         "icon": "$(play)"
+      },
+      {
+        "command": "cpp-auto-runner.compileOnlyActiveFile",
+        "title": "%cmd.compileOnlyActiveFile.title%",
+        "icon": "$(tools)"
       },
       {
         "command": "cpp-auto-runner.runOnlyActiveFile",
@@ -50,6 +59,11 @@
         "icon": "$(play-all)"
       },
       {
+        "command": "cpp-auto-runner.compileOnlyFolder",
+        "title": "%cmd.compileOnlyFolder.title%",
+        "icon": "$(package)"
+      },
+      {
         "command": "cpp-auto-runner.runOnlyFolder",
         "title": "%cmd.runOnlyFolder.title%",
         "icon": "$(run-all)"
@@ -59,12 +73,12 @@
       {
         "command": "cpp-auto-runner.runActiveFile",
         "key": "ctrl+f5",
-        "when": "editorLangId == cpp"
+        "when": "editorLangId == cpp || editorLangId == c"
       },
       {
         "command": "cpp-auto-runner.runFolder",
         "key": "ctrl+shift+f5",
-        "when": "editorLangId == cpp"
+        "when": "editorLangId == cpp || editorLangId == c"
       }
     ],
     "configuration": {
@@ -80,6 +94,16 @@
           "default": "-std=c++17 -Wall",
           "description": "%config.compilerFlags.description%"
         },
+        "cpp-auto-runner.cCompiler": {
+          "type": "string",
+          "default": "gcc",
+          "description": "%config.cCompiler.description%"
+        },
+        "cpp-auto-runner.cCompilerFlags": {
+          "type": "string",
+          "default": "-std=c11 -Wall",
+          "description": "%config.cCompilerFlags.description%"
+        },
         "cpp-auto-runner.outputName": {
           "type": "string",
           "default": "main",
@@ -90,6 +114,11 @@
           "default": true,
           "description": "%config.showRunActiveFileButton.description%"
         },
+        "cpp-auto-runner.showCompileOnlyActiveFileButton": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showCompileOnlyActiveFileButton.description%"
+        },
         "cpp-auto-runner.showRunOnlyActiveFileButton": {
           "type": "boolean",
           "default": true,
@@ -99,6 +128,11 @@
           "type": "boolean",
           "default": true,
           "description": "%config.showRunFolderButton.description%"
+        },
+        "cpp-auto-runner.showCompileOnlyFolderButton": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showCompileOnlyFolderButton.description%"
         },
         "cpp-auto-runner.showRunOnlyFolderButton": {
           "type": "boolean",
@@ -139,7 +173,9 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "package": "vsce package",
+    "package:ls": "vsce ls"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
@@ -147,6 +183,7 @@
     "@types/vscode": "^1.50.0",
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^4.1.1",
     "eslint": "^9.39.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.1"

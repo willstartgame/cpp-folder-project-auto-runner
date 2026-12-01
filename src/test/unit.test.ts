@@ -8,10 +8,14 @@ import {
     buildCdCommand,
     buildClearCommand,
     buildCompileAndRunCommand,
+    buildCompileCommand,
+    buildCompileOnlyCommand,
     buildRunCommand,
     detectShellType,
     escapePath,
     getCompileOutputBinary,
+    getFolderSourceGlob,
+    isSupportedLanguage,
     resolveExistingExecutable,
 } from '../shellUtils.js';
 
@@ -34,17 +38,38 @@ describe('i18n', () => {
         assert.equal(resolveLanguage('zh-TW', 'en-US'), 'zh-TW');
     });
 
-    test('getMessages returns complete non-empty strings for en and zh-TW', () => {
+    test('getMessages returns complete non-empty strings and dynamic C/C++ tooltips for en and zh-TW', () => {
         for (const lang of ['en', 'zh-TW'] as const) {
             const msg = getMessages(lang);
             assert.ok(msg.compileRunFileText.length > 0);
+            assert.ok(msg.compileOnlyFileText.length > 0);
             assert.ok(msg.runOnlyFileText.length > 0);
             assert.ok(msg.compileRunFolderText.length > 0);
+            assert.ok(msg.compileOnlyFolderText.length > 0);
             assert.ok(msg.runOnlyFolderText.length > 0);
+            assert.ok(msg.runOnlyFolderTooltip.length > 0);
             assert.ok(msg.noActiveEditor.length > 0);
-            assert.ok(msg.notCppFile.length > 0);
+            assert.ok(msg.notSupportedFile.length > 0);
             assert.ok(msg.compileAndRunAction.length > 0);
             assert.ok(msg.executableNotFound('main.exe').includes('main.exe'));
+
+            for (const srcLang of ['c', 'cpp'] as const) {
+                const expectedExt = srcLang === 'c' ? '.c' : '.cpp';
+                const otherExt = srcLang === 'c' ? '.cpp' : '.c';
+                const tooltips = [
+                    msg.compileRunFileTooltip(srcLang),
+                    msg.compileOnlyFileTooltip(srcLang),
+                    msg.runOnlyFileTooltip(srcLang),
+                    msg.compileRunFolderTooltip(srcLang),
+                    msg.compileOnlyFolderTooltip(srcLang),
+                ];
+                for (const tip of tooltips) {
+                    assert.ok(tip.includes(expectedExt), `Expected "${tip}" to include "${expectedExt}"`);
+                    if (srcLang === 'c') {
+                        assert.ok(!tip.includes(otherExt), `Expected "${tip}" not to include "${otherExt}"`);
+                    }
+                }
+            }
         }
     });
 });
@@ -100,6 +125,60 @@ describe('shellUtils', () => {
         assert.equal(
             buildCompileAndRunCommand('g++ main.cpp -o main', "./'main'", 'bash'),
             "g++ main.cpp -o main && ./'main'"
+        );
+    });
+
+    test('isSupportedLanguage and getFolderSourceGlob handle C and C++ properly', () => {
+        assert.equal(isSupportedLanguage('c'), true);
+        assert.equal(isSupportedLanguage('cpp'), true);
+        assert.equal(isSupportedLanguage('python'), false);
+        assert.equal(isSupportedLanguage(''), false);
+
+        assert.equal(getFolderSourceGlob('c'), '*.c');
+        assert.equal(getFolderSourceGlob('cpp'), '*.cpp');
+    });
+
+    test('buildCompileCommand and buildCompileOnlyCommand produce safe cross-shell syntax', () => {
+        assert.equal(
+            buildCompileCommand('gcc', '-std=c11 -Wall', 'activeFile', 'hello world.c', 'c', 'hello world.exe', 'powershell'),
+            "gcc -std=c11 -Wall 'hello world.c' -o 'hello world.exe'"
+        );
+        assert.equal(
+            buildCompileCommand('gcc', '   ', 'allFiles', 'main.c', 'c', 'main.exe', 'cmd'),
+            'gcc *.c -o "main.exe"'
+        );
+        assert.equal(
+            buildCompileCommand('g++', '-std=c++17 -Wall', 'allFiles', 'main.cpp', 'cpp', 'main', 'bash'),
+            "g++ -std=c++17 -Wall *.cpp -o 'main'"
+        );
+        assert.equal(
+            buildCompileCommand('g++', '-O2', 'activeFile', "it's.cpp", 'cpp', "it's", 'bash'),
+            "g++ -O2 'it'\\''s.cpp' -o 'it'\\''s'"
+        );
+
+        assert.equal(
+            buildCompileOnlyCommand("g++ -std=c++17 -Wall 'main.cpp' -o 'main.exe'", 'main.exe', 'powershell'),
+            "g++ -std=c++17 -Wall 'main.cpp' -o 'main.exe'; if ($LASTEXITCODE -eq 0) { Write-Host 'Build succeeded: main.exe' }"
+        );
+        assert.equal(
+            buildCompileOnlyCommand("gcc 'it'\\''s.c' -o 'it'\\''s'", "it's.exe", 'powershell'),
+            "gcc 'it'\\''s.c' -o 'it'\\''s'; if ($LASTEXITCODE -eq 0) { Write-Host 'Build succeeded: it''s.exe' }"
+        );
+        assert.equal(
+            buildCompileOnlyCommand('gcc "main.c" -o "main.exe"', 'main.exe', 'cmd'),
+            'gcc "main.c" -o "main.exe" && echo Build succeeded: main.exe'
+        );
+        assert.equal(
+            buildCompileOnlyCommand('gcc "a&b(1).c" -o "a&b(1).exe"', 'a&b(1).exe', 'cmd'),
+            'gcc "a&b(1).c" -o "a&b(1).exe" && echo Build succeeded: a^&b^(1^).exe'
+        );
+        assert.equal(
+            buildCompileOnlyCommand("gcc 'main.c' -o 'main'", 'main', 'bash'),
+            "gcc 'main.c' -o 'main' && echo 'Build succeeded: main'"
+        );
+        assert.equal(
+            buildCompileOnlyCommand("gcc 'it'\\''s.c' -o 'it'\\''s'", "it's", 'bash'),
+            "gcc 'it'\\''s.c' -o 'it'\\''s' && echo 'Build succeeded: it'\\''s'"
         );
     });
 

@@ -2,6 +2,17 @@
 
 All notable changes to the "cpp-folder-project-auto-runner" extension are documented below.
 
+## [0.2.0] - 2026-12-01
+### Added
+- **C Language Support (`.c`):** Activated extension for `onLanguage:c` alongside `onLanguage:cpp`, supporting both `c` and `cpp` editors and keybinding `when` clauses (`editorLangId == cpp || editorLangId == c`).
+- **Dedicated C Compiler Settings:** Added `cpp-auto-runner.cCompiler` (default `"gcc"`) and `cpp-auto-runner.cCompilerFlags` (default `"-std=c11 -Wall"`), compiling active `.c` files or `*.c` in folder mode.
+- **Compile-Only Workflow:** Added `cpp-auto-runner.compileOnlyActiveFile` and `cpp-auto-runner.compileOnlyFolder` Command Palette commands (no default keybindings) and optional status bar buttons (`showCompileOnlyActiveFileButton`, `showCompileOnlyFolderButton`, hidden by default) with cross-shell `Build succeeded: <binary>` confirmation.
+- **Unit Tests:** Expanded `src/test/unit.test.ts` to cover dynamic C/C++ tooltips, `isSupportedLanguage`, `getFolderSourceGlob`, `buildCompileCommand`, and `buildCompileOnlyCommand` across PowerShell, CMD, and Bash.
+
+### Changed
+- **Dynamic Status Bar Tooltips & Ordering:** Status bar tooltips dynamically display `.c` or `.cpp` for the active file, and buttons are ordered `Compile & Run File` → `Compile File` → `Run File` → `Compile & Run Folder` → `Compile Folder` → `Run Folder`.
+- **Localization & Documentation:** Updated `package.nls.json`, `package.nls.zh-tw.json`, `src/i18n.ts`, `README.md`, and `ROADMAP.md` for C language support and compile-only commands.
+
 ## [0.1.0] - 2026-12-01
 ### Added
 - **Run Without Compiling:** Added dedicated **Run File** (`cpp-auto-runner.runOnlyActiveFile`) and **Run Folder** (`cpp-auto-runner.runOnlyFolder`) status bar buttons and commands to run existing executables directly across Windows, macOS, and Linux.

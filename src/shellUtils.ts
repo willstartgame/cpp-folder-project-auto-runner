@@ -2,10 +2,26 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 export type ShellType = 'powershell' | 'cmd' | 'bash' | 'unknown';
+export type SupportedLanguage = 'c' | 'cpp';
+export type CompileMode = 'activeFile' | 'allFiles';
 
 export type ExecutableResolution =
     | { found: true; binaryName: string; fullPath: string }
     | { found: false; expectedBinaryName: string };
+
+/**
+ * Checks whether the VS Code language ID is supported by the runner.
+ */
+export function isSupportedLanguage(languageId: string): languageId is SupportedLanguage {
+    return languageId === 'cpp' || languageId === 'c';
+}
+
+/**
+ * Returns the folder source wildcard pattern for the given language.
+ */
+export function getFolderSourceGlob(language: SupportedLanguage): string {
+    return language === 'c' ? '*.c' : '*.cpp';
+}
 
 /**
  * Detects the active VS Code terminal shell type, falling back to OS defaults.
@@ -146,6 +162,30 @@ export function buildRunCommand(outputBinary: string, shellType: ShellType): str
 }
 
 /**
+ * Builds the compiler invocation command for either a single file or all matching files in a folder.
+ */
+export function buildCompileCommand(
+    compiler: string,
+    compilerFlags: string,
+    mode: CompileMode,
+    fileName: string,
+    language: SupportedLanguage,
+    outputBinary: string,
+    shellType: ShellType
+): string {
+    const targetFiles = mode === 'activeFile'
+        ? escapePath(fileName, shellType)
+        : getFolderSourceGlob(language);
+    const trimmedFlags = compilerFlags.trim();
+    const flagsStr = trimmedFlags ? ` ${trimmedFlags}` : '';
+    return `${compiler}${flagsStr} ${targetFiles} -o ${escapePath(outputBinary, shellType)}`;
+}
+
+function escapeCmdEchoText(text: string): string {
+    return text.replace(/([&|<>^()])/g, '^$1');
+}
+
+/**
  * Combines compile and run commands so execution only proceeds when compilation succeeds.
  */
 export function buildCompileAndRunCommand(compileCommand: string, runCommand: string, shellType: ShellType): string {
@@ -153,4 +193,18 @@ export function buildCompileAndRunCommand(compileCommand: string, runCommand: st
         return `${compileCommand}; if ($LASTEXITCODE -eq 0) { ${runCommand} }`;
     }
     return `${compileCommand} && ${runCommand}`;
+}
+
+/**
+ * Wraps a compile-only command with a cross-shell build success confirmation message.
+ */
+export function buildCompileOnlyCommand(compileCommand: string, outputBinary: string, shellType: ShellType): string {
+    const successMessage = `Build succeeded: ${outputBinary}`;
+    if (shellType === 'powershell') {
+        return `${compileCommand}; if ($LASTEXITCODE -eq 0) { Write-Host ${escapePath(successMessage, 'powershell')} }`;
+    }
+    if (shellType === 'cmd') {
+        return `${compileCommand} && echo ${escapeCmdEchoText(successMessage)}`;
+    }
+    return `${compileCommand} && echo ${escapePath(successMessage, 'bash')}`;
 }

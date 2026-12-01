@@ -8,7 +8,7 @@ This document defines the planned milestones and technical specifications for up
 
 ## English
 
-### Milestone `v0.2.0` — C Language Support & Compile-Only Workflow
+### Milestone `v0.2.0` — C Language Support & Compile-Only Workflow ✅ Completed
 
 #### 1. C Language Support (`.c`)
 * **Activation & Editor Detection:**
@@ -63,7 +63,7 @@ This document defines the planned milestones and technical specifications for up
 
 本文件記錄 **C++ Folder Project Auto Runner** 接下來預計實作的功能里程碑與技術規格。
 
-### 里程碑 `v0.2.0` — C 語言支援與純編譯按鈕
+### 里程碑 `v0.2.0` — C 語言支援與純編譯按鈕 ✅ 已完成
 
 #### 1. 支援 C 語言（`.c`）
 * **啟用與編輯器偵測：**

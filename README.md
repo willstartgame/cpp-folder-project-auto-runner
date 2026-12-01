@@ -10,24 +10,27 @@
 > Want VS Code to have one-click Compile & Run buttons just like a traditional C++ IDE?
 > Studying C++ OOP and want to quickly compile every file in a folder without wrestling with a `Makefile`?
 >
-> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and dedicated status bar buttons to **Compile & Run** or **Run without recompiling** for both single files and whole folders!
+> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, **C & C++** support (`.c` / `.cpp`), smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and dedicated status bar buttons to **Compile & Run**, **Compile Only**, or **Run without recompiling** for both single files and whole folders!
 
 ### 🎯 Use Cases & Limitations
 
-* **Single-File Practice & Assignments (`Compile & Run File` / `Run File`):** Ideal for learning C++ basics, competitive programming, or homework folders where multiple `.cpp` files each have their own `main()`.
-* **Small Multi-File / OOP Projects (`Compile & Run Folder` / `Run Folder`):** Great for small OOP exercises where all `.cpp` and `.h` files live in one folder (e.g. `main.cpp`, `Player.cpp`, `Player.h`) and you want zero-config compilation without writing a `Makefile`.
+* **Single-File Practice & Assignments (`Compile & Run File` / `Compile File` / `Run File`):** Ideal for learning C/C++ basics, competitive programming, or homework folders where multiple `.c` or `.cpp` files each have their own `main()`.
+* **Small Multi-File / OOP Projects (`Compile & Run Folder` / `Compile Folder` / `Run Folder`):** Great for small C/C++ projects where source and header files live in one folder (e.g. `main.cpp`, `Player.cpp`, `Player.h`, or `main.c`, `utils.c`, `utils.h`) and you want zero-config compilation without writing a `Makefile`.
 * **Quick Re-Runs (`Run File` / `Run Folder`):** Re-run an already-compiled executable with different test inputs without waiting for recompilation.
 
 > [!NOTE]
-> * **Currently supports `.cpp` files only** (activates when editing C++ files and compiles `*.cpp`).
-> * **Not recommended for large OOP projects:** Because **Folder Runner / Folder Compiler** does not maintain IDE project metadata, dependency graphs, or incremental build caches (`.o` object files) — it compiles all `*.cpp` files in the current directory from scratch on every build — it is **not well-suited for large multi-directory OOP projects** or projects requiring external libraries and incremental builds. For larger projects, please use **CMake**, **Makefile**, or a full IDE.
+> * **Supports `.c` and `.cpp` files** (activates on C and C++ files; compiles `*.c` with `gcc` when a `.c` file is active, or `*.cpp` with `g++` when a `.cpp` file is active). Mixed `.c` + `.cpp` linking in the same folder is planned for `v0.3.0`.
+> * **Not recommended for large OOP projects:** Because **Folder Runner / Folder Compiler** currently does not maintain IDE project metadata, dependency graphs, or incremental build caches (`.o` object files) — it compiles all `*.c` or `*.cpp` files in the current directory from scratch on every build — it is **not well-suited for large multi-directory OOP projects** or projects requiring external libraries and incremental builds. For larger projects, please use **CMake**, **Makefile**, or a full IDE.
 
 ### ✨ Key Features
-* **💾 Auto-Save Before Compile (Optional):** Automatically saves all unsaved documents before compiling, preventing you from running outdated builds.
-* **🛠️ Compile & Run + Run-Only Modes:**
-  * **Compile & Run File (`Ctrl+F5`):** Compiles and runs only the currently active `.cpp` file, naming the output binary after the file itself (avoiding multiple `main()` conflicts across practice files).
-  * **Run File (No Compile):** Directly runs the already-compiled executable for the active `.cpp` file without recompiling. If no executable exists, it prompts you to use **Compile & Run** with a one-click button.
-  * **Compile & Run Folder (`Ctrl+Shift+F5`):** Compiles all `.cpp` files in the current directory into a single executable (default: `main`) and runs it.
+* **💾 Auto-Save Before Compile (Optional):** Automatically saves all unsaved documents before compiling, preventing you from compiling or running outdated code.
+* **🛠️ C & C++ Dedicated Toolchains:** Automatically picks `cpp-auto-runner.cCompiler` (`gcc`) + `cCompilerFlags` (`-std=c11 -Wall`) for `.c` files, and `cpp-auto-runner.compiler` (`g++`) + `compilerFlags` (`-std=c++17 -Wall`) for `.cpp` files.
+* **🚀 Compile & Run, Compile-Only, and Run-Only Modes:**
+  * **Compile & Run File (`Ctrl+F5`):** Compiles and runs only the currently active `.c` / `.cpp` file, naming the output binary after the file itself (avoiding multiple `main()` conflicts across practice files).
+  * **Compile File (Optional Button / Command Palette):** Compiles only the active `.c` / `.cpp` file without running it, printing `Build succeeded: <binary>` on success.
+  * **Run File (No Compile):** Directly runs the already-compiled executable for the active `.c` / `.cpp` file without recompiling. If no executable exists, it prompts you to use **Compile & Run** with a one-click button.
+  * **Compile & Run Folder (`Ctrl+Shift+F5`):** Compiles all `.c` or `.cpp` files in the current directory into a single executable (default: `main`) and runs it.
+  * **Compile Folder (Optional Button / Command Palette):** Compiles the folder project without running it, printing `Build succeeded: <binary>` on success.
   * **Run Folder (No Compile):** Directly runs the already-compiled folder executable without recompiling, or prompts you to compile first if missing.
 * **🌐 Cross-Platform & Multi-Shell Support:**
   * Works on Windows, macOS, and Linux.
@@ -36,26 +39,28 @@
   * Defaults to `auto`: automatically uses Traditional Chinese in `zh-TW`/`zh-HK` VS Code environments and English everywhere else.
   * Switchable anytime via `cpp-auto-runner.language` (`auto`, `en`, `zh-TW`) without reloading VS Code.
 * **⚙️ Customizable Status Bar:**
-  * Individually show or hide any of the 4 status bar buttons, customize compiler (`g++`, `clang++`), flags, output binary name, and terminal clearing.
+  * Individually show or hide any of the 6 status bar buttons (the 2 compile-only buttons are hidden by default and always available in the Command Palette), plus customize C/C++ compilers, flags, output binary name, and terminal clearing.
 
 ### 📦 Installation (from GitHub Releases `.vsix`)
 
-1. Download the latest `.vsix` file (e.g. `cpp-folder-project-auto-runner-0.1.0.vsix`) from the [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) page.
+1. Download the latest `.vsix` file (e.g. `cpp-folder-project-auto-runner-0.2.0.vsix`) from the [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) page.
 2. **Option A — VS Code UI:**
    * Open the **Extensions** view (`Ctrl + Shift + X`).
    * Click the **`...`** menu in the top-right corner of the Extensions sidebar → **Install from VSIX...**.
    * Select the downloaded `.vsix` file.
 3. **Option B — Terminal CLI:**
    ```bash
-   code --install-extension cpp-folder-project-auto-runner-0.1.0.vsix
+   code --install-extension cpp-folder-project-auto-runner-0.2.0.vsix
    ```
 
 ### 🚀 How to Use & Shortcuts
-1. Open a folder containing C++ files and open a `.cpp` file in VS Code.
-2. Use the status bar buttons (bottom-left) or shortcuts:
-   * **`▶ Compile & Run File`** (`Ctrl + F5`): Save, compile active `.cpp`, and run.
-   * **`▶ Run File`**: Run existing executable for active `.cpp` without compiling.
-   * **`▶ Compile & Run Folder`** (`Ctrl + Shift + F5`): Save, compile all `*.cpp` in the folder, and run.
+1. Open a folder containing C or C++ files and open a `.c` or `.cpp` file in VS Code.
+2. Use the status bar buttons (bottom-left), Command Palette, or shortcuts:
+   * **`▶ Compile & Run File`** (`Ctrl + F5`): Save, compile active `.c` / `.cpp`, and run.
+   * **`🔧 Compile File`** *(opt-in status bar button / Command Palette)*: Save and compile active `.c` / `.cpp` without running.
+   * **`▶ Run File`**: Run existing executable for active `.c` / `.cpp` without compiling.
+   * **`▶ Compile & Run Folder`** (`Ctrl + Shift + F5`): Save, compile all `*.c` or `*.cpp` in the folder, and run.
+   * **`📦 Compile Folder`** *(opt-in status bar button / Command Palette)*: Save and compile all `*.c` or `*.cpp` in the folder without running.
    * **`▶ Run Folder`**: Run existing folder executable (`outputName`) without compiling.
 
 ### ⚙️ Settings
@@ -63,20 +68,24 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 
 | Setting Name | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `cpp-auto-runner.compiler` | string | `"g++"` | C++ compiler command (e.g. `g++`, `clang++`). |
-| `cpp-auto-runner.compilerFlags` | string | `"-std=c++17 -Wall"` | Additional compiler flags (e.g. `-std=c++20 -O2`). |
+| `cpp-auto-runner.compiler` | string | `"g++"` | C++ compiler command for `.cpp` files (e.g. `g++`, `clang++`). |
+| `cpp-auto-runner.compilerFlags` | string | `"-std=c++17 -Wall"` | Additional C++ compiler flags (e.g. `-std=c++20 -O2`). |
+| `cpp-auto-runner.cCompiler` | string | `"gcc"` | C compiler command for `.c` files (e.g. `gcc`, `clang`). |
+| `cpp-auto-runner.cCompilerFlags` | string | `"-std=c11 -Wall"` | Additional C compiler flags (e.g. `-std=c11 -O2`). |
 | `cpp-auto-runner.outputName` | string | `"main"` | Output executable name for folder compilation (`.exe` is appended automatically on Windows). |
 | `cpp-auto-runner.showRunActiveFileButton` | boolean | `true` | Show `Compile & Run File` button on the status bar. |
+| `cpp-auto-runner.showCompileOnlyActiveFileButton` | boolean | `false` | Show `Compile File` (no run) button on the status bar. |
 | `cpp-auto-runner.showRunOnlyActiveFileButton` | boolean | `true` | Show `Run File` (no compile) button on the status bar. |
 | `cpp-auto-runner.showRunFolderButton` | boolean | `true` | Show `Compile & Run Folder` button on the status bar. |
+| `cpp-auto-runner.showCompileOnlyFolderButton` | boolean | `false` | Show `Compile Folder` (no run) button on the status bar. |
 | `cpp-auto-runner.showRunOnlyFolderButton` | boolean | `true` | Show `Run Folder` (no compile) button on the status bar. |
 | `cpp-auto-runner.saveAllBeforeRun` | boolean | `true` | Save all open files before compiling and running. |
 | `cpp-auto-runner.clearTerminal` | boolean | `true` | Clear terminal screen before compiling/running. |
 | `cpp-auto-runner.language` | string | `"auto"` | UI language (`"auto"`, `"en"`, `"zh-TW"`). |
 
 ### 🔍 Troubleshooting & FAQ
-* **Q: Why does it say `g++ is not recognized` or `command not found`?**
-  * A: Make sure a C++ compiler (GCC/Clang) is installed and added to your system `PATH`.
+* **Q: Why does it say `g++ is not recognized`, `gcc is not recognized`, or `command not found`?**
+  * A: Make sure a C/C++ compiler (GCC/Clang) is installed and added to your system `PATH`.
 * **Q: I have multiple files with their own `main()` in one folder, and compiling the whole folder fails.**
   * A: Use **`Compile & Run File`** (`Ctrl + F5`) to compile only the active file. You can also hide the folder buttons in Settings.
 * **Q: I clicked `Run File` / `Run Folder` and got a warning that the executable was not found.**
@@ -84,9 +93,8 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 
 ### 🗺️ Roadmap
 Planned features and technical specifications are tracked in [ROADMAP.md](./ROADMAP.md):
-* **`v0.2.0` — C Support & Compile-Only Buttons:**
-  * Support `.c` files with dedicated `cCompiler` (`gcc`) and `cCompilerFlags` (`-std=c11 -Wall`).
-  * Add **Compile File** / **Compile Folder** (compile without running) commands and status bar buttons (hidden by default, opt-in via Settings).
+* **`v0.2.0` (Completed) — C Support & Compile-Only Buttons:**
+  * Supports `.c` files with dedicated `cCompiler` (`gcc`) and `cCompilerFlags` (`-std=c11 -Wall`), plus **Compile File** / **Compile Folder** commands and opt-in status bar buttons.
 * **`v0.3.0` — Incremental Build Cache (`.o` Object Files):**
   * Opt-in Folder Mode incremental compilation using GCC/Clang `-MMD -MP` header dependency tracking stored cleanly in VS Code's extension cache directory, plus a Clean Build Cache command and mixed `.c` + `.cpp` folder linking.
 
@@ -98,24 +106,27 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 > 想讓 VS Code 像其他 C++ IDE 一樣，直接有編譯與執行按鈕？
 > 在學 C++ OOP，想快速編譯整個資料夾的所有檔案，但寫 `Makefile` 太麻煩？
 >
-> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在狀態列直接提供單一檔案與整個資料夾的「**編譯並執行**」及「**不編譯直接執行**」按鈕！
+> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、**完整支援 C 與 C++**（`.c` / `.cpp`）、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在狀態列直接提供單一檔案與整個資料夾的「**編譯並執行**」、「**僅編譯**」及「**不編譯直接執行**」按鈕！
 
 ### 🎯 使用情境與適用範圍
 
-* **單檔語法練習 / 刷題 / 作業（`編譯並執行檔案` / `執行檔案`）：** 適合資料夾內放了很多練習題、每個 `.cpp` 都有各自 `main()` 的情境，單獨編譯不怕重複定義衝突。
-* **中小型多檔 / C++ OOP 練習專案（`編譯並執行資料夾` / `執行資料夾`）：** 適合把 `main.cpp`、各類別的 `.cpp` 與 `.h` 放在同一個資料夾內的小型物件導向專案，免寫 `Makefile` 一鍵全部編譯執行。
+* **單檔語法練習 / 刷題 / 作業（`編譯並執行檔案` / `編譯檔案` / `執行檔案`）：** 適合資料夾內放了很多練習題、每個 `.c` 或 `.cpp` 都有各自 `main()` 的情境，單獨編譯不怕重複定義衝突。
+* **中小型多檔 / C/C++ OOP 練習專案（`編譯並執行資料夾` / `編譯資料夾` / `執行資料夾`）：** 適合把 `main.cpp`、各類別的 `.cpp` 與 `.h`（或 `main.c`、`utils.c`、`utils.h`）放在同一個資料夾內的小型專案，免寫 `Makefile` 一鍵全部編譯執行。
 * **重複測資快速測試（`執行檔案` / `執行資料夾`）：** 沒改程式碼、只想用不同輸入多測幾次時，直接跑既有執行檔省去重編時間。
 
 > [!NOTE]
-> * **目前僅支援 `.cpp` 檔案**（僅在開啟 C++ 檔案時啟用，並編譯 `*.cpp`）。
-> * **大型 OOP 專案不太適用：** 由於 **Folder Runner / Folder Compiler** 不像傳統 IDE 或建置系統會保存專案設定檔、相依性追蹤或增量編譯紀錄（`.o` 檔），每次編譯都是將目前資料夾下的所有 `*.cpp` 重新一起編譯；因此**不適合大型、多層子資料夾、需要連結外部函式庫或講求增量編譯速度的 OOP 專案**。這類專案建議改用 **CMake**、**Makefile** 或完整的 C++ IDE。
+> * **支援 `.c` 與 `.cpp` 檔案**（在開啟 C 或 C++ 檔案時啟用；開啟 `.c` 時以 `gcc` 編譯 `*.c`，開啟 `.cpp` 時以 `g++` 編譯 `*.cpp`）。同資料夾 `.c` 與 `.cpp` 混編連結預計於 `v0.3.0` 支援。
+> * **大型 OOP 專案不太適用：** 由於 **Folder Runner / Folder Compiler** 目前不會保存專案設定檔、相依性追蹤或增量編譯紀錄（`.o` 檔），每次編譯都是將目前資料夾下的所有 `*.c` 或 `*.cpp` 重新一起編譯；因此**不適合大型、多層子資料夾、需要連結外部函式庫或講求增量編譯速度的 OOP 專案**。這類專案建議改用 **CMake**、**Makefile** 或完整的 C++ IDE。
 
 ### ✨ 核心功能
-* **💾 編譯前自動存檔（可選）：** 編譯時自動儲存所有未存檔的檔案，避免執行到舊程式碼。
-* **🛠️ 編譯並執行 + 純執行雙組按鈕：**
-  * **編譯並執行檔案 (`Ctrl+F5`)：** 僅編譯並執行目前開啟的 `.cpp` 檔案，輸出執行檔自動與該 `.cpp` 同名，解決練習題多個 `main()` 衝突。
-  * **執行檔案（不編譯）：** 直接執行該 `.cpp` 對應的既有執行檔（不重新編譯）；若找不到執行檔，會跳出警告提示並附帶一鍵「立即編譯並執行」按鈕。
-  * **編譯並執行資料夾 (`Ctrl+Shift+F5`)：** 一次編譯資料夾內所有 `.cpp` 檔案並輸出為自訂主檔名（預設 `main`）。
+* **💾 編譯前自動存檔（可選）：** 編譯時自動儲存所有未存檔的檔案，避免編譯或執行到舊程式碼。
+* **🛠️ 獨立 C / C++ 編譯器設定：** 編輯 `.c` 檔自動使用 `cpp-auto-runner.cCompiler`（`gcc`）+ `cCompilerFlags`（`-std=c11 -Wall`）；編輯 `.cpp` 檔則使用 `cpp-auto-runner.compiler`（`g++`）+ `compilerFlags`（`-std=c++17 -Wall`）。
+* **🚀 編譯並執行 + 純編譯 + 純執行三組模式：**
+  * **編譯並執行檔案 (`Ctrl+F5`)：** 僅編譯並執行目前開啟的 `.c` / `.cpp` 檔案，輸出執行檔自動與該檔同名，解決練習題多個 `main()` 衝突。
+  * **編譯檔案（不執行，可選按鈕 / 指令面板）：** 僅編譯當前 `.c` / `.cpp` 檔案，成功時於終端機顯示 `Build succeeded: <執行檔>`。
+  * **執行檔案（不編譯）：** 直接執行該 `.c` / `.cpp` 對應的既有執行檔（不重新編譯）；若找不到執行檔，會跳出警告提示並附帶一鍵「立即編譯並執行」按鈕。
+  * **編譯並執行資料夾 (`Ctrl+Shift+F5`)：** 一次編譯資料夾內所有 `.c` 或 `.cpp` 檔案並輸出為自訂主檔名（預設 `main`）。
+  * **編譯資料夾（不執行，可選按鈕 / 指令面板）：** 僅編譯資料夾所有同語言檔案，成功時於終端機顯示 `Build succeeded: <執行檔>`。
   * **執行資料夾（不編譯）：** 直接執行整個資料夾對應的既有執行檔，若找不到一樣會提示改用編譯並執行。
 * **🌐 跨平台與多終端機相容：**
   * 支援 Windows、macOS 與 Linux。
@@ -124,26 +135,28 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
   * 預設 `auto`：偵測到 VS Code 為繁體中文環境時顯示中文，其餘環境一律顯示英文。
   * 可於設定 `cpp-auto-runner.language` 隨時切換 `auto` / `en` / `zh-TW`，免重開立即生效。
 * **⚙️ 高度可自訂：**
-  * 狀態列 4 個按鈕皆可獨立開啟或隱藏，並支援自訂編譯器、編譯參數、輸出檔名與是否清空終端機。
+  * 狀態列 6 個按鈕皆可獨立開啟或隱藏（2 顆純編譯按鈕預設隱藏，可於設定打勾顯示，並隨時可從指令面板呼叫），並支援自訂 C/C++ 編譯器、編譯參數、輸出檔名與是否清空終端機。
 
 ### 📦 安裝方式（從 GitHub Releases 下載 `.vsix`）
 
-1. 前往 [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) 下載最新版的 `.vsix` 安裝檔（例如 `cpp-folder-project-auto-runner-0.1.0.vsix`）。
+1. 前往 [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) 下載最新版的 `.vsix` 安裝檔（例如 `cpp-folder-project-auto-runner-0.2.0.vsix`）。
 2. **方法 A — VS Code 介面安裝：**
    * 打開左側 **延伸模組 (Extensions)** 面板（`Ctrl + Shift + X`）。
    * 點擊面板右上角的 **`...`** → 選擇 **「從 VSIX 安裝... (Install from VSIX...)」**。
    * 選取剛才下載的 `.vsix` 檔案即可完成安裝。
 3. **方法 B — 終端機指令安裝：**
    ```bash
-   code --install-extension cpp-folder-project-auto-runner-0.1.0.vsix
+   code --install-extension cpp-folder-project-auto-runner-0.2.0.vsix
    ```
 
 ### 🚀 如何使用與快速鍵
-1. 用 VS Code 開啟包含 C++ 檔案的資料夾並打開一個 `.cpp` 檔案。
-2. 點擊左下角狀態列按鈕或使用快捷鍵：
-   * **`▶ 編譯並執行檔案`**（`Ctrl + F5`）：存檔 → 編譯當前 `.cpp` → 執行。
-   * **`▶ 執行檔案`**：不編譯，直接執行當前 `.cpp` 對應的既有執行檔。
-   * **`▶ 編譯並執行資料夾`**（`Ctrl + Shift + F5`）：存檔 → 編譯資料夾所有 `*.cpp` → 執行。
+1. 用 VS Code 開啟包含 C 或 C++ 檔案的資料夾並打開一個 `.c` 或 `.cpp` 檔案。
+2. 點擊左下角狀態列按鈕、指令面板或使用快捷鍵：
+   * **`▶ 編譯並執行檔案`**（`Ctrl + F5`）：存檔 → 編譯當前 `.c` / `.cpp` → 執行。
+   * **`🔧 編譯檔案`** *（預設隱藏按鈕 / 指令面板）*：存檔 → 僅編譯當前 `.c` / `.cpp`（不執行）。
+   * **`▶ 執行檔案`**：不編譯，直接執行當前 `.c` / `.cpp` 對應的既有執行檔。
+   * **`▶ 編譯並執行資料夾`**（`Ctrl + Shift + F5`）：存檔 → 編譯資料夾所有 `*.c` 或 `*.cpp` → 執行。
+   * **`📦 編譯資料夾`** *（預設隱藏按鈕 / 指令面板）*：存檔 → 僅編譯資料夾所有 `*.c` 或 `*.cpp`（不執行）。
    * **`▶ 執行資料夾`**：不編譯，直接執行資料夾既有執行檔（預設 `main`）。
 
 ### ⚙️ 設定選項
@@ -151,21 +164,24 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 
 | 設定項目 | 型態 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `cpp-auto-runner.compiler` | 字串 | `"g++"` | C++ 編譯器指令（例如 `g++`、`clang++`）。 |
-| `cpp-auto-runner.compilerFlags` | 字串 | `"-std=c++17 -Wall"` | 編譯參數（例如 `-std=c++20 -O2`）。 |
+| `cpp-auto-runner.compiler` | 字串 | `"g++"` | C++ 編譯器指令，用於 `.cpp`（例如 `g++`、`clang++`）。 |
+| `cpp-auto-runner.compilerFlags` | 字串 | `"-std=c++17 -Wall"` | C++ 編譯參數（例如 `-std=c++20 -O2`）。 |
+| `cpp-auto-runner.cCompiler` | 字串 | `"gcc"` | C 語言編譯器指令，用於 `.c`（例如 `gcc`、`clang`）。 |
+| `cpp-auto-runner.cCompilerFlags` | 字串 | `"-std=c11 -Wall"` | C 語言編譯參數（例如 `-std=c11 -O2`）。 |
 | `cpp-auto-runner.outputName` | 字串 | `"main"` | 編譯整個資料夾時的執行檔主檔名（Windows 會自動補 `.exe`）。 |
 | `cpp-auto-runner.showRunActiveFileButton` | 布林值 | `true` | 是否顯示「編譯並執行檔案」按鈕。 |
+| `cpp-auto-runner.showCompileOnlyActiveFileButton` | 布林值 | `false` | 是否顯示「編譯檔案（不執行）」按鈕。 |
 | `cpp-auto-runner.showRunOnlyActiveFileButton` | 布林值 | `true` | 是否顯示「執行檔案（不編譯）」按鈕。 |
 | `cpp-auto-runner.showRunFolderButton` | 布林值 | `true` | 是否顯示「編譯並執行資料夾」按鈕。 |
+| `cpp-auto-runner.showCompileOnlyFolderButton` | 布林值 | `false` | 是否顯示「編譯資料夾（不執行）」按鈕。 |
 | `cpp-auto-runner.showRunOnlyFolderButton` | 布林值 | `true` | 是否顯示「執行資料夾（不編譯）」按鈕。 |
-| `cpp-auto-runner.saveAllBeforeRun` | 布林值 | `true` | 編譯並執行前是否自動儲存所有未儲存檔案。 |
-| `cpp-auto-runner.clearTerminal` | 布林值 | `true` | 執行前是否先清空終端機畫面。 |
+| `cpp-auto-runner.saveAllBeforeRun` | 布林值 | `true` | 編譯或執行前是否自動儲存所有未儲存檔案。 |
+| `cpp-auto-runner.clearTerminal` | 布林值 | `true` | 編譯或執行前是否先清空終端機畫面。 |
 | `cpp-auto-runner.language` | 字串 | `"auto"` | 介面語言（`"auto"` 自動偵測 / `"en"` 英文 / `"zh-TW"` 繁體中文）。 |
 
 ### 🗺️ 未來規劃 (Roadmap)
 完整目標與技術規格詳見 [ROADMAP.md](./ROADMAP.md)：
-* **`v0.2.0` — 支援 C 語言與只編譯按鈕：**
-  * 支援 `.c` 檔案，提供獨立的 `cCompiler`（預設 `gcc`）與 `cCompilerFlags`（預設 `-std=c11 -Wall`）。
-  * 新增 **只編譯檔案 (`Compile File`)** 與 **只編譯資料夾 (`Compile Folder`)** 指令與狀態列按鈕（預設隱藏，可於設定打勾顯示）。
+* **`v0.2.0`（已完成）— 支援 C 語言與只編譯按鈕：**
+  * 支援 `.c` 檔案，提供獨立的 `cCompiler`（預設 `gcc`）與 `cCompilerFlags`（預設 `-std=c11 -Wall`），並新增 **編譯檔案 (`Compile File`)** 與 **編譯資料夾 (`Compile Folder`)** 指令與可選狀態列按鈕。
 * **`v0.3.0` — Folder 模式增量編譯快取（`.o` 目的檔）：**
   * 透過 GCC/Clang `-MMD -MP` 自動追蹤 Header 相依性，將 `.o` / `.d` 快取存於 VS Code 擴充專屬目錄（不弄髒專案資料夾），附帶清除快取指令並順勢支援 `.c` + `.cpp` 混編。
