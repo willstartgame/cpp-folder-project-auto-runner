@@ -41,13 +41,13 @@ This document defines the planned milestones and technical specifications for up
 ### Milestone `v0.3.0` — Incremental Build Cache (`.o` Object Files) for Folder Mode
 
 * **Goal & Positioning:** Deliver zero-config incremental compilation for medium-sized multi-file OOP projects (5–30+ source files) without forcing users to author a `Makefile` or `CMakeLists.txt`.
-* **Clean Cache Storage (`globalStorageUri`):**
-  * Store compiled `.o` object files, `.d` dependency files, and `meta.json` inside VS Code's `context.globalStorageUri` (supported since VS Code `1.49.0`, compatible with `engines.vscode: ^1.50.0`), keyed by a hash of the normalized project directory path.
-  * Keeps the user's workspace folder completely clean with zero `.o` / `.d` artifacts or `.gitignore` clutter.
-* **Header Dependency Tracking (`-MMD -MP`):**
+* **Clean Cache Storage (`globalStorageUri`) & Platform Isolation:**
+  * Store compiled `.o` object files, `.d` dependency files, and `meta.json` inside VS Code's `context.globalStorageUri` (supported since VS Code `1.49.0`, compatible with `engines.vscode: ^1.50.0`), keyed by a hash of `(normalizedProjectDir, process.platform, process.arch)`.
+  * Keeps the user's workspace folder completely clean with zero `.o` / `.d` artifacts or `.gitignore` clutter, and guarantees environments sharing the same folder (e.g., Windows native vs. WSL, or x64 vs. ARM64) never collide or reuse incompatible `.o` files.
+* **Header Dependency Tracking (`-MMD -MP`) & Content Hashing:**
   * Compile each translation unit with `-MMD -MP -c <src> -o <cache>/<unit>.o` so GCC/Clang automatically emits `.d` files listing all included headers.
-  * Parse `.d` files in a pure, unit-testable `src/buildCache.ts` module to compare source + transitive header modification timestamps (`mtime`) against each cached `.o`.
-  * Invalidate cached `.o` files whenever the compiler command or compiler flags change (tracked via `meta.json`).
+  * Parse `.d` files in a pure, unit-testable `src/buildCache.ts` module and verify **content hashes (SHA-256)** of each source file and its transitive headers (using `mtime` + size as a fast check before hashing) so Git operations like `git checkout`, switching branches, or restoring older commits never cause stale `.o` cache hits.
+  * Invalidate cached `.o` files whenever the compiler command, compiler flags, or `platform`/`arch` change (tracked via `meta.json`).
   * Prune stale `.o` / `.d` files when source files are deleted or renamed, then link all active `.o` files into the target output binary.
 * **Mixed `.c` + `.cpp` Folder Support:**
   * Per-unit `.o` compilation naturally enables mixed `.c` (`gcc -c`) and `.cpp` (`g++ -c`) projects in the same folder, linked together with `g++`.
@@ -96,12 +96,13 @@ This document defines the planned milestones and technical specifications for up
 ### 里程碑 `v0.3.0` — Folder 模式增量編譯快取（`.o` 目的檔）
 
 * **目標與定位：** 為 5～30+ 個檔案的中小型多檔 OOP 專案提供**零設定增量編譯**，無需自己寫 `Makefile` 或 `CMakeLists.txt`。
-* **乾淨的快取存放位置（`globalStorageUri`）：**
-  * 將 `.o` 目的檔、`.d` 相依檔與 `meta.json` 存放在 VS Code 提供的 `context.globalStorageUri`（VS Code `1.49.0+` 支援，相容 `^1.50.0`），依專案資料夾路徑雜湊分區存放。
-  * 完全不污染使用者的專案資料夾與 Git 版控狀態。
-* **Header 相依性自動追蹤（`-MMD -MP`）：**
+* **乾淨的快取存放位置（`globalStorageUri`）與平台隔離：**
+  * 將 `.o` 目的檔、`.d` 相依檔與 `meta.json` 存放在 VS Code 提供的 `context.globalStorageUri`（VS Code `1.49.0+` 支援，相容 `^1.50.0`），並以 `(專案資料夾路徑, process.platform, process.arch)` 雜湊作為獨立快取鍵。
+  * 完全不污染使用者的專案資料夾與 Git 版控狀態，且確保共用同份資料夾的不同環境（例如原生 Windows 與 WSL、或 x64 與 ARM64）各自隔離，不會誤用不相容的 `.o` 檔。
+* **Header 相依性自動追蹤（`-MMD -MP`）與內容雜湊（防 `git checkout` 誤判）：**
   * 每個原始碼單元以 `-MMD -MP -c <src> -o <cache>/<unit>.o` 編譯，讓 GCC/Clang 自動產生 `.d` 相依清單（涵蓋所有直接與間接引入的 `.h`/`.hpp`）。
-  * 新增純 TypeScript 模組 `src/buildCache.ts` 解析 `.d` 檔並比對原始碼與 Header 修改時間，只重編有異動的檔案；若偵測到編譯器或 flags 變更（記錄於 `meta.json`），自動觸發全量重編。
+  * 新增純 TypeScript 模組 `src/buildCache.ts` 解析 `.d` 檔，並比對原始碼與 Header 的 **SHA-256 內容雜湊**（先以 `mtime` + 檔案大小作快速初篩），確保 `git checkout`、切換分支或還原舊版提交時，不會因檔案時間戳比 `.o` 舊而誤用過期快取。
+  * 若偵測到編譯器、flags 或 `platform`/`arch` 變更（記錄於 `meta.json`），自動觸發全量重編。
   * 來源檔被刪除或改名時自動清理對應的舊 `.o` / `.d`，再將有效 `.o` 連結成最終執行檔。
 * **順勢支援 `.c` / `.cpp` 混編：**
   * 採獨立 `.o` 編譯後，同資料夾的 `.c`（`gcc -c`）與 `.cpp`（`g++ -c`）可自然混合編譯並以 `g++` 連結。
