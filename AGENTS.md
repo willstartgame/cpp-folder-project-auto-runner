@@ -9,6 +9,7 @@ Project-specific instructions for agents working in **C++ Folder Project Auto Ru
 - `src/shellUtils.ts`: Pure cross-platform helpers (`detectShellType`, `escapePath`, `getCompileOutputBinary`, `resolveExistingExecutable`, `buildClearCommand`, `buildCdCommand`, `buildRunCommand`, `buildCompileAndRunCommand`). Keep terminal/filesystem logic here so it stays unit-testable without VS Code host.
 - `src/test/unit.test.ts`: Node built-in test suite (`node:test`) covering `i18n` and `shellUtils`.
 - `package.json`, `package.nls.json`, `package.nls.zh-tw.json`: Extension manifest and English / Traditional Chinese localization for Command Palette titles and Settings descriptions.
+- `ROADMAP.md`: Planned milestones and technical specs (`v0.2.0` C language support & compile-only buttons; `v0.3.0` incremental `.o` build cache for Folder mode).
 
 ## Hard Constraints & Pitfalls
 

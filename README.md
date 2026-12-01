@@ -82,6 +82,14 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 * **Q: I clicked `Run File` / `Run Folder` and got a warning that the executable was not found.**
   * A: Click the **`Compile & Run`** button right inside the warning notification to compile it first; after that, `Run File` / `Run Folder` will execute it directly without recompiling.
 
+### 🗺️ Roadmap
+Planned features and technical specifications are tracked in [ROADMAP.md](./ROADMAP.md):
+* **`v0.2.0` — C Support & Compile-Only Buttons:**
+  * Support `.c` files with dedicated `cCompiler` (`gcc`) and `cCompilerFlags` (`-std=c11 -Wall`).
+  * Add **Compile File** / **Compile Folder** (compile without running) commands and status bar buttons (hidden by default, opt-in via Settings).
+* **`v0.3.0` — Incremental Build Cache (`.o` Object Files):**
+  * Opt-in Folder Mode incremental compilation using GCC/Clang `-MMD -MP` header dependency tracking stored cleanly in VS Code's extension cache directory, plus a Clean Build Cache command and mixed `.c` + `.cpp` folder linking.
+
 ---
 
 ## 繁體中文
@@ -153,3 +161,11 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 | `cpp-auto-runner.saveAllBeforeRun` | 布林值 | `true` | 編譯並執行前是否自動儲存所有未儲存檔案。 |
 | `cpp-auto-runner.clearTerminal` | 布林值 | `true` | 執行前是否先清空終端機畫面。 |
 | `cpp-auto-runner.language` | 字串 | `"auto"` | 介面語言（`"auto"` 自動偵測 / `"en"` 英文 / `"zh-TW"` 繁體中文）。 |
+
+### 🗺️ 未來規劃 (Roadmap)
+完整目標與技術規格詳見 [ROADMAP.md](./ROADMAP.md)：
+* **`v0.2.0` — 支援 C 語言與只編譯按鈕：**
+  * 支援 `.c` 檔案，提供獨立的 `cCompiler`（預設 `gcc`）與 `cCompilerFlags`（預設 `-std=c11 -Wall`）。
+  * 新增 **只編譯檔案 (`Compile File`)** 與 **只編譯資料夾 (`Compile Folder`)** 指令與狀態列按鈕（預設隱藏，可於設定打勾顯示）。
+* **`v0.3.0` — Folder 模式增量編譯快取（`.o` 目的檔）：**
+  * 透過 GCC/Clang `-MMD -MP` 自動追蹤 Header 相依性，將 `.o` / `.d` 快取存於 VS Code 擴充專屬目錄（不弄髒專案資料夾），附帶清除快取指令並順勢支援 `.c` + `.cpp` 混編。
