@@ -24,6 +24,8 @@ Project-specific instructions for agents working in **C++ Folder Project Auto Ru
   - CMD: `cls`, `cd /d "..."`, `".\bin"`, `&&`.
   - Bash / Zsh / Fish: `clear`, `cd '...'`, `./'bin'`, `&&`.
   - Executables: append `.exe` on Windows (`win32`), check `<name>.exe` then `<name>` on Windows, and check regular file + `X_OK` on POSIX.
+  - Keep all cross-platform shell and filesystem logic in `src/shellUtils.ts` and cover Windows, macOS, and Linux behavior with unit tests in `src/test/unit.test.ts`.
+- **Progress & Changelog sync**: Whenever a feature or milestone is completed, update progress status in `ROADMAP.md` and record the changes in `CHANGELOG.md`.
 - **Repository & Distribution**:
   - Remote repo URLs point to `https://github.com/willstartgame/cpp-folder-project-auto-runner`.
   - `.vsix` artifacts are gitignored and distributed via GitHub Releases (never commit `.vsix`, `out/`, `node_modules/`, or scratch `.cpp` test files).
