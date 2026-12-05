@@ -2,6 +2,10 @@
 
 All notable changes to the "cpp-folder-project-auto-runner" extension are documented below.
 
+## [0.2.1] - 2026-12-06
+### Added
+- **Extension Icon & Gallery Banner:** Added custom `256x256` PNG extension logo (`images/icon.png`) featuring the C hexagon emblem with a centered play button, and configured `icon` and `galleryBanner` (`#121D2F`, `dark`) in `package.json`.
+
 ## [0.2.0] - 2026-12-01
 ### Added
 - **C Language Support (`.c`):** Activated extension for `onLanguage:c` alongside `onLanguage:cpp`, supporting both `c` and `cpp` editors and keybinding `when` clauses (`editorLangId == cpp || editorLangId == c`).

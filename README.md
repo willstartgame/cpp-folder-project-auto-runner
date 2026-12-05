@@ -43,14 +43,14 @@
 
 ### 📦 Installation (from GitHub Releases `.vsix`)
 
-1. Download the latest `.vsix` file (e.g. `cpp-folder-project-auto-runner-0.2.0.vsix`) from the [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) page.
+1. Download the latest `.vsix` file (e.g. `cpp-folder-project-auto-runner-0.2.1.vsix`) from the [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) page.
 2. **Option A — VS Code UI:**
    * Open the **Extensions** view (`Ctrl + Shift + X`).
    * Click the **`...`** menu in the top-right corner of the Extensions sidebar → **Install from VSIX...**.
    * Select the downloaded `.vsix` file.
 3. **Option B — Terminal CLI:**
    ```bash
-   code --install-extension cpp-folder-project-auto-runner-0.2.0.vsix
+   code --install-extension cpp-folder-project-auto-runner-0.2.1.vsix
    ```
 
 ### 🚀 How to Use & Shortcuts
@@ -139,14 +139,14 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 
 ### 📦 安裝方式（從 GitHub Releases 下載 `.vsix`）
 
-1. 前往 [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) 下載最新版的 `.vsix` 安裝檔（例如 `cpp-folder-project-auto-runner-0.2.0.vsix`）。
+1. 前往 [GitHub Releases](https://github.com/willstartgame/cpp-folder-project-auto-runner/releases/latest) 下載最新版的 `.vsix` 安裝檔（例如 `cpp-folder-project-auto-runner-0.2.1.vsix`）。
 2. **方法 A — VS Code 介面安裝：**
    * 打開左側 **延伸模組 (Extensions)** 面板（`Ctrl + Shift + X`）。
    * 點擊面板右上角的 **`...`** → 選擇 **「從 VSIX 安裝... (Install from VSIX...)」**。
    * 選取剛才下載的 `.vsix` 檔案即可完成安裝。
 3. **方法 B — 終端機指令安裝：**
    ```bash
-   code --install-extension cpp-folder-project-auto-runner-0.2.0.vsix
+   code --install-extension cpp-folder-project-auto-runner-0.2.1.vsix
    ```
 
 ### 🚀 如何使用與快速鍵

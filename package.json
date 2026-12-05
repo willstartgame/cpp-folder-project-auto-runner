@@ -3,7 +3,12 @@
   "name": "cpp-folder-project-auto-runner",
   "displayName": "C++ Folder Project Auto Runner",
   "description": "Auto save, compile and run C/C++ files or whole folder projects directly in VS Code.",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#121D2F",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.50.0"
   },
