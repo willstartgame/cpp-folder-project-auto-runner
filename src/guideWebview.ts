@@ -28,6 +28,8 @@ interface RunSection {
     flagsRows: Array<[string, string, string]>;
     presetsTitle: string;
     presetsItems: string[];
+    devCppTitle: string;
+    devCppItems: string[];
 }
 
 interface DebugSection {
@@ -60,7 +62,7 @@ interface GuideLocaleContent {
 const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
     en: {
         htmlLang: 'en',
-        pageTitle: 'C++ Auto Runner — Complete Setup, Run & Debug Guide',
+        pageTitle: 'C/C++ Quick Run & Debug — Complete Setup, Run & Debug Guide',
         subtitle: 'Everything a C/C++ beginner needs in one place: installing a compiler & setting PATH, customizing Run/compiler flags, and debugging with red breakpoints.',
         openSettingsBtn: '⚙ Open Extension Settings',
         tabs: {
@@ -92,6 +94,7 @@ const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
             cmdFormatItems: [
                 '<strong>Single-File Mode:</strong> Runs <code>&lt;compiler&gt; &lt;compilerFlags&gt; &lt;activeFile&gt; -o &lt;filename&gt;</code> — each file produces its own executable so multiple practice files with <code>main()</code> never conflict.',
                 '<strong>Whole-Folder Mode:</strong> Runs <code>&lt;compiler&gt; &lt;compilerFlags&gt; *.cpp -o &lt;outputName&gt;</code> (or <code>*.c</code> for C files) — ideal for small multi-file OOP projects in one folder.',
+                '<strong>Custom Output Folder (<code>cpp-auto-runner.outputDirectory</code>):</strong> Leave empty for the same folder, or enter e.g. <code>output</code> / <code>build</code> to auto-create a subfolder for <code>.exe</code> files while keeping the working directory (<code>cwd</code>) in your source folder for <code>input.txt</code>.',
             ],
             actionsTitle: 'All 6 Run & Compile Actions',
             actionsHeaders: ['Action', 'Shortcut', 'When to use'],
@@ -121,6 +124,12 @@ const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
                 '<strong>Modern C++20 Learning:</strong> <code>-std=c++20 -Wall -Wextra</code>',
                 '<strong>Competitive Programming:</strong> <code>-std=c++17 -O2 -Wall</code>',
                 '<strong>Strict C17 Practice:</strong> <code>-std=c17 -Wall -Wextra</code>',
+            ],
+            devCppTitle: 'Coming from Dev-C++? Entering Input & Stopping Infinite Loops',
+            devCppItems: [
+                '<strong>Where is the console?</strong> By default, programs run inside VS Code’s bottom <strong>Terminal</strong> panel (automatically focused on Run so you can type <code>cin</code> / <code>scanf</code> input right away).',
+                '<strong>How to stop a stuck program / infinite loop:</strong> Click the dynamic <strong><code>■ Stop (Ctrl+C)</code></strong> button (appears in the top-right Editor Title Bar and bottom-left Status Bar whenever the terminal is open) or press <kbd>Ctrl+C</kbd> inside the terminal.',
+                '<strong>Prefer a Dev-C++ pop-out window?</strong> Enable <code>cpp-auto-runner.runInExternalTerminal</code> in Settings (or choose <em>Dev-C++ Style Pop-Out Window</em> in the Setup Wizard) so a standalone console pops out on success and can be closed directly with <code>✕</code>.',
             ],
         },
         debug: {
@@ -160,7 +169,7 @@ const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
     },
     'zh-TW': {
         htmlLang: 'zh-TW',
-        pageTitle: 'C++ Auto Runner — 完整安裝、執行與除錯教學中心',
+        pageTitle: 'C/C++ Quick Run & Debug — 完整安裝、執行與除錯教學中心',
         subtitle: '專為 C/C++ 新手整理的一站式指南：為什麼要先裝編譯器與設定 PATH、如何調整編譯版本與常用參數，以及免寫 launch.json 的紅點除錯教學。',
         openSettingsBtn: '⚙ 開啟擴充設定',
         tabs: {
@@ -192,6 +201,7 @@ const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
             cmdFormatItems: [
                 '<strong>單檔模式（Active File）：</strong> 執行 <code>&lt;compiler&gt; &lt;compilerFlags&gt; &lt;當前檔案&gt; -o &lt;同名執行檔&gt;</code> —— 每個檔案各自編譯成獨立執行檔，最適合資料夾裡有多題作業、每題都有 <code>main()</code> 的情況。',
                 '<strong>資料夾模式（Whole Folder）：</strong> 執行 <code>&lt;compiler&gt; &lt;compilerFlags&gt; *.cpp -o &lt;outputName&gt;</code>（開啟 <code>.c</code> 則為 <code>*.c</code>）—— 適合分成多個 <code>.cpp</code> / <code>.h</code> 的小型專案。',
+                '<strong>自訂輸出資料夾（<code>cpp-auto-runner.outputDirectory</code>）：</strong> 預設留空放在原始碼同層，也可填寫 <code>output</code> 或 <code>build</code> 自動建立子資料夾集中存放執行檔（工作目錄仍維持原程式碼資料夾，讀寫 <code>input.txt</code> 不受影響）。',
             ],
             actionsTitle: 'Run 下拉選單 6 種動作介紹',
             actionsHeaders: ['動作名稱', '快捷鍵', '適用情境'],
@@ -221,6 +231,12 @@ const GUIDE_CONTENT: Record<ResolvedLanguage, GuideLocaleContent> = {
                 '<strong>現代 C++20 學習推薦：</strong> <code>-std=c++20 -Wall -Wextra</code>',
                 '<strong>競程 / 刷題常用：</strong> <code>-std=c++17 -O2 -Wall</code>',
                 '<strong>C17 嚴謹檢查：</strong> <code>-std=c17 -Wall -Wextra</code>',
+            ],
+            devCppTitle: '從 Dev-C++ 轉過來必看：如何輸入測資與中止無窮迴圈',
+            devCppItems: [
+                '<strong>程式跑在哪裡？</strong> 預設會在 VS Code 下方的<strong>終端機 (Terminal)</strong> 執行（按下 Run 會自動幫你把游標切過去，可直接輸入 <code>cin</code> 或 <code>scanf</code> 測資，不會誤打進程式碼）。',
+                '<strong>遇到無窮迴圈怎麼強制停止？</strong> 執行期間編輯器右上角與左下角都會自動浮出醒目的 <strong><code>■ 停止程式 (Ctrl+C)</code></strong> 按鈕，點一下就會幫你中斷（或直接在終端機內按 <kbd>Ctrl+C</kbd>）。',
+                '<strong>習慣像 Dev-C++ 一樣獨立彈出視窗？</strong> 可到設定開啟 <code>cpp-auto-runner.runInExternalTerminal</code>（或從初始設定精靈切換），編譯成功後就會額外彈出黑框視窗，想停直接點視窗右上角 <code>✕</code> 即可！',
             ],
         },
         debug: {
@@ -526,6 +542,10 @@ export function buildGuideWebviewHtml(lang: ResolvedLanguage, initialTab: GuideT
         <section>
             <h2>${c.run.presetsTitle}</h2>
             <ul>${renderListItems(c.run.presetsItems)}</ul>
+        </section>
+        <section>
+            <h2>${c.run.devCppTitle}</h2>
+            <ul>${renderListItems(c.run.devCppItems)}</ul>
         </section>
     </div>
 

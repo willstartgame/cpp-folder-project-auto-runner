@@ -1,8 +1,8 @@
-# Roadmap — C++ Folder Project Auto Runner
+# Roadmap — C/C++ Quick Run & Debug
 
 [English](#english) | [繁體中文](#繁體中文)
 
-This document defines the planned milestones and technical specifications for upcoming releases of **C++ Folder Project Auto Runner**.
+This document defines the planned milestones and technical specifications for upcoming releases of **C/C++ Quick Run & Debug** (`cpp-folder-project-auto-runner`).
 
 ---
 
@@ -61,7 +61,7 @@ This document defines the planned milestones and technical specifications for up
 
 ## 繁體中文
 
-本文件記錄 **C++ Folder Project Auto Runner** 接下來預計實作的功能里程碑與技術規格。
+本文件記錄 **C/C++ Quick Run & Debug**（`cpp-folder-project-auto-runner`）接下來預計實作的功能里程碑與技術規格。
 
 ### 里程碑 `v0.2.0` — C 語言支援與純編譯按鈕 ✅ 已完成
 

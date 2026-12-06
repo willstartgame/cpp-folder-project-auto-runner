@@ -1,8 +1,8 @@
 {
   "publisher": "Willliu",
   "name": "cpp-folder-project-auto-runner",
-  "displayName": "C++ Folder Project Auto Runner",
-  "description": "Auto save, compile and run C/C++ files or whole folder projects directly in VS Code.",
+  "displayName": "C/C++ Quick Run & Debug",
+  "description": "One-click C/C++ compile, run, and launch.json-free debug for single files and multi-file OOP folder projects — zero setup required.",
   "version": "0.2.1",
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -25,7 +25,13 @@
     "g++",
     "compiler",
     "runner",
-    "auto-run"
+    "auto-run",
+    "quick-run",
+    "debug",
+    "debugger",
+    "gdb",
+    "lldb",
+    "folder"
   ],
   "license": "MIT",
   "repository": {
@@ -108,6 +114,18 @@
         "category": "%cmd.category%",
         "title": "%cmd.showUsageGuide.title%",
         "icon": "$(book)"
+      },
+      {
+        "command": "cpp-auto-runner.stopProgram",
+        "category": "%cmd.category%",
+        "title": "%cmd.stopProgram.title%",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "cpp-auto-runner.openSetupWizard",
+        "category": "%cmd.category%",
+        "title": "%cmd.openSetupWizard.title%",
+        "icon": "$(rocket)"
       }
     ],
     "submenus": [
@@ -135,6 +153,11 @@
     ],
     "menus": {
       "editor/title": [
+        {
+          "command": "cpp-auto-runner.stopProgram",
+          "when": "cpp-auto-runner.hasActiveTerminal && (editorLangId == cpp || editorLangId == c)",
+          "group": "navigation@0"
+        },
         {
           "submenu": "cpp-auto-runner.runMenu",
           "when": "config.cpp-auto-runner.showEditorTitleMenu && (editorLangId == cpp || editorLangId == c)",
@@ -178,6 +201,10 @@
       ],
       "cpp-auto-runner.moreMenu": [
         {
+          "command": "cpp-auto-runner.openSetupWizard",
+          "group": "1_settings@0"
+        },
+        {
           "command": "cpp-auto-runner.openSettings",
           "group": "1_settings@1"
         },
@@ -201,6 +228,11 @@
         }
       ]
     },
+    "taskDefinitions": [
+      {
+        "type": "cpp-auto-runner"
+      }
+    ],
     "keybindings": [
       {
         "command": "cpp-auto-runner.runActiveFile",
@@ -240,6 +272,11 @@
           "type": "string",
           "default": "main",
           "markdownDescription": "%config.outputName.markdownDescription%"
+        },
+        "cpp-auto-runner.outputDirectory": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.outputDirectory.markdownDescription%"
         },
         "cpp-auto-runner.showEditorTitleMenu": {
           "type": "boolean",
@@ -335,6 +372,16 @@
           "type": "boolean",
           "default": true,
           "description": "%config.clearTerminal.description%"
+        },
+        "cpp-auto-runner.focusTerminalOnRun": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.focusTerminalOnRun.markdownDescription%"
+        },
+        "cpp-auto-runner.runInExternalTerminal": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.runInExternalTerminal.markdownDescription%"
         },
         "cpp-auto-runner.language": {
           "type": "string",

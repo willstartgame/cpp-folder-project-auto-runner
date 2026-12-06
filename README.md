@@ -1,4 +1,4 @@
-# C++ Folder Project Auto Runner
+# C/C++ Quick Run & Debug
 
 [English](#english) | [繁體中文](#繁體中文)
 
@@ -7,10 +7,10 @@
 ## English
 
 > Learning C/C++ and tired of typing compiler commands in the terminal every single time?
-> Want VS Code to have one-click Compile & Run buttons just like a traditional C++ IDE?
-> Studying C++ OOP and want to quickly compile every file in a folder without wrestling with a `Makefile`?
+> Want VS Code to have one-click Compile, Run, and Breakpoint Debug buttons without writing `launch.json` or `Makefile`?
+> Need both single-file practice and multi-file folder project compilation in one lightweight extension?
 >
-> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, **C & C++** support (`.c` / `.cpp`), smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and a clean **Editor Title Bar Play dropdown menu** (with optional bottom Status Bar buttons) to **Compile & Run**, **Compile Only**, or **Run without recompiling** for both single files and whole folders!
+> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C/C++ Quick Run & Debug** — first-time setup wizard, automatic file saving, **C & C++** support (`.c` / `.cpp`), customizable executable output folder, smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), Dev-C++ style external console option, and clean **Editor Title Bar Run & Debug dropdown menus**!
 
 ### 🎯 Use Cases & Limitations
 
@@ -39,8 +39,11 @@
   * Defaults to `auto`: automatically uses Traditional Chinese in `zh-TW`/`zh-HK` VS Code environments and English everywhere else.
   * Switchable anytime via `cpp-auto-runner.language` (`auto`, `en`, `zh-TW`) without reloading VS Code.
 * **⚙️ Clean Editor Title Bar Menus & Optional Status Bar:**
-  * Displays two matching collapsible dropdown menus in the top-right Editor Title Bar: **C + Play** (`Compile & Run`, `Compile`, `Run`, plus a nested **`Settings & Guide ▸`** submenu) and **C + Bug** (`Debug Active File`, `Debug Whole Folder`, `Beginner Debug Guide`), each grouped cleanly into **File** and **Folder** actions.
-  * Prefer classic bottom-left buttons? Enable `cpp-auto-runner.showStatusBarButtons` in Settings and individually toggle any of the status bar buttons, plus customize C/C++ compilers, flags, output binary name, and terminal clearing.
+  * Displays matching collapsible dropdown menus in the top-right Editor Title Bar: **C + Play** (`Compile & Run`, `Compile`, `Run`, plus a nested **`Settings & Guide ▸`** submenu) and **C + Bug** (`Debug Active File`, `Debug Whole Folder`, `Beginner Debug Guide`), plus a dynamic **`■ Stop (Ctrl+C)`** button whenever the integrated runner terminal is open.
+  * Prefer classic bottom-left buttons? Enable `cpp-auto-runner.showStatusBarButtons` in Settings and individually toggle any of the status bar buttons, plus customize C/C++ compilers, flags, output binary name, and terminal behavior.
+* **🚀 First-Time Setup Wizard & Dev-C++ Friendly Terminal Controls:**
+  * Automatically opens a **Quick Setup Wizard** the first time you open a `.c`/`.cpp` file to detect & bind compilers (even outside `PATH`), pick **VS Code Bottom Terminal** vs. **Dev-C++ Style Pop-Out Window**, customize your OOP folder output name (`main`), pick C++/C standards, and check debugger readiness.
+  * Integrated terminal runs auto-focus (`focusTerminalOnRun`) for immediate `cin`/`scanf` input, show a one-time beginner tip, and provide a dynamic **Stop Program** button (`Ctrl+C` + one-click Force Close).
 * **📚 Built-in Bilingual Guide Center & Settings Cheat Sheet:**
   * Includes an interactive 3-tab Guide Webview (**① Compiler Setup & PATH**, **② Run & Compiler Flags**, **③ Beginner Debug Guide**) with an in-page `繁體中文 | English` switch and a one-click **Open Extension Settings** button.
   * VS Code Settings fields display Markdown examples (such as switching C++11/17/20/23 or C99/11/17, `-Wall`, `-O2`, `-lm`) with clickable links directly to the built-in guide.
@@ -69,7 +72,8 @@
    * **`▶ Compile & Run Folder`** (`Ctrl + Shift + F5`): Save, compile all `*.c` or `*.cpp` in the folder, and run.
    * **`📦 Compile Folder`**: Save and compile all `*.c` or `*.cpp` in the folder without running.
    * **`▶ Run Folder`**: Run existing folder executable (`outputName`) without compiling.
-   * **`⚙ Settings & Guide ▸`**: Nested submenu with **Extension Settings** and **Setup & Usage Guide** (compiler installation, `PATH` setup, and compiler flags cheat sheet).
+   * **`⚙ Settings & Guide ▸`**: Nested submenu with **Quick Setup Wizard**, **Extension Settings**, and **Setup & Usage Guide** (compiler installation, `PATH` setup, and compiler flags cheat sheet).
+   * **`■ Stop Running Program (Ctrl+C)`**: Appears dynamically in both the Editor Title Bar and bottom-left Status Bar while the integrated runner terminal is open — click it to abort infinite loops (with an optional Force Close action).
 3. Click the **`🐞` Debug dropdown icon** next to Play in the top-right Editor Title Bar to debug without `launch.json`:
    * **`🐞 Debug Active File`**: Auto-save, compile active `.c` / `.cpp` with `-g -O0`, and start VS Code's breakpoint debugger.
    * **`🐞 Debug Whole Folder`**: Auto-save, compile all `*.c` or `*.cpp` in the folder with `-g -O0`, and start VS Code's breakpoint debugger.
@@ -102,7 +106,7 @@
 | ■ | **Stop** | `Shift+F5` | Stop debugging and terminate the program. |
 
 ### ⚙️ Settings
-Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
+Search for `C/C++ Quick Run & Debug` in VS Code **Settings** to customize the behavior:
 
 | Setting Name | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -111,6 +115,7 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 | `cpp-auto-runner.cCompiler` | string | `"gcc"` | C compiler command for `.c` files (e.g. `gcc`, `clang`). |
 | `cpp-auto-runner.cCompilerFlags` | string | `"-std=c11 -Wall"` | Additional C compiler flags (e.g. `-std=c11 -O2`). |
 | `cpp-auto-runner.outputName` | string | `"main"` | Output executable name for folder compilation (`.exe` is appended automatically on Windows). |
+| `cpp-auto-runner.outputDirectory` | string | `""` | Output folder for executables (`""` = same folder; e.g. `"output"` auto-creates subfolder; `cwd` stays in source folder). |
 | `cpp-auto-runner.showEditorTitleMenu` | boolean | `true` | Show the collapsible Play dropdown menu in the top-right Editor Title Bar for C/C++ files. |
 | `cpp-auto-runner.showDebugEditorTitleMenu` | boolean | `true` | Show the collapsible Debug dropdown menu in the top-right Editor Title Bar for C/C++ files. |
 | `cpp-auto-runner.showStatusBarButtons` | boolean | `false` | Show action buttons on the bottom status bar (controlled individually by the `show*Button` settings below). |
@@ -128,6 +133,8 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 | `cpp-auto-runner.debuggerPath` | string | `""` | Custom path to `gdb` or `lldb` executable (empty = auto-detect). |
 | `cpp-auto-runner.saveAllBeforeRun` | boolean | `true` | Save all open files before compiling and running. |
 | `cpp-auto-runner.clearTerminal` | boolean | `true` | Clear terminal screen before compiling/running. |
+| `cpp-auto-runner.focusTerminalOnRun` | boolean | `true` | Focus the bottom integrated terminal on Run for `cin`/`scanf` input and `Ctrl+C`. |
+| `cpp-auto-runner.runInExternalTerminal` | boolean | `false` | Dev-C++ style pop-out window mode (compile in VS Code first, then run in a standalone console window). |
 | `cpp-auto-runner.language` | string | `"auto"` | UI language (`"auto"`, `"en"`, `"zh-TW"`). |
 
 ### 🔍 Troubleshooting & FAQ
@@ -153,7 +160,7 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 > 想讓 VS Code 像其他 C++ IDE 一樣，直接有編譯與執行按鈕？
 > 在學 C++ OOP，想快速編譯整個資料夾的所有檔案，但寫 `Makefile` 太麻煩？
 >
-> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、**完整支援 C 與 C++**（`.c` / `.cpp`）、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在編輯器右上角提供清爽的 **Play 摺疊下拉選單**（亦可於設定開啟底部狀態列按鈕），一次滿足單一檔案與整個資料夾的「**編譯並執行**」、「**僅編譯**」及「**不編譯直接執行**」！
+> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C/C++ Quick Run & Debug** — 首次開啟自動精靈引導、自動存檔、**完整支援 C 與 C++**（`.c` / `.cpp`）、自訂 `.exe` 輸出資料夾、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**）、Dev-C++ 獨立彈出視窗模式，並在編輯器右上角提供清爽的 **執行 / 除錯摺疊下拉選單**，免寫 `launch.json` 與 `Makefile` 一次滿足單檔練習與多檔資料夾專案！
 
 ### 🎯 使用情境與適用範圍
 
@@ -182,8 +189,11 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
   * 預設 `auto`：偵測到 VS Code 為繁體中文環境時顯示中文，其餘環境一律顯示英文。
   * 可於設定 `cpp-auto-runner.language` 隨時切換 `auto` / `en` / `zh-TW`，免重開立即生效。
 * **⚙️ 清爽的右上角摺疊選單與可選狀態列：**
-  * 預設於編輯器右上角提供成套的 **C + ▶ 執行選單**（含折疊子選單 **`設定與教學 ▸`**）與 **C + 🐞 除錯選單**，分別將動作整理為「單檔」與「資料夾」兩組，不再佔滿底部狀態列。
-  * 若習慣舊版底部狀態列按鈕，可於設定開啟 `cpp-auto-runner.showStatusBarButtons`，即可搭配下方獨立開關顯示所需按鈕，並支援自訂 C/C++ 編譯器、編譯參數、輸出檔名與是否清空終端機。
+  * 預設於編輯器右上角提供成套的 **C + ▶ 執行選單**（含折疊子選單 **`設定與教學 ▸`**）與 **C + 🐞 除錯選單**；執行時還會動態出現 **`■ 停止程式 (Ctrl+C)`** 按鈕（右上角與左下角雙入口），關閉終端機即自動隱藏。
+  * 若習慣舊版底部狀態列按鈕，可於設定開啟 `cpp-auto-runner.showStatusBarButtons`，即可搭配下方獨立開關顯示所需按鈕，並支援自訂 C/C++ 編譯器、編譯參數、輸出檔名與終端機行為。
+* **🚀 首次開啟自動導覽「初始設定精靈」& Dev-C++ 友善終端機體驗：**
+  * 首次開啟 `.c`/`.cpp` 檔自動彈出**初始設定精靈**，幫你自動掃描與綁定編譯器（含常見免 PATH 路徑）、選擇**內建終端機**或 **Dev-C++ 風格獨立彈出視窗**、調整 OOP 資料夾執行檔名（預設 `main`）、選擇 C++/C 標準與檢查除錯器狀態。
+  * 內建終端機執行時會自動聚焦（`focusTerminalOnRun`）方便直接輸入 `cin`/`scanf`，並於首次執行顯示新手友善提示。
 * **📚 內建雙語「完整教學中心」與設定頁參數速查：**
   * 整合 **① 編譯器安裝與 PATH**、**② 執行與編譯參數**、**③ 新手除錯指南** 三大分頁，支援頁內切換 **繁體中文 / English** 與一鍵打開擴充設定。
   * VS Code 擴充設定頁支援 Markdown 顯示常用版本與參數範例（例如 `-std=c++20`、`-std=c11`、`-Wall -Wextra`、`-O2`、`-lm`）並可點擊連結直接打開對應教學。
@@ -212,7 +222,8 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
    * **`▶ 編譯並執行資料夾`**（`Ctrl + Shift + F5`）：存檔 → 編譯資料夾所有 `*.c` 或 `*.cpp` → 執行。
    * **`📦 編譯資料夾`**：存檔 → 僅編譯資料夾所有 `*.c` 或 `*.cpp`（不執行）。
    * **`▶ 執行資料夾`**：不編譯，直接執行資料夾既有執行檔（預設 `main`）。
-   * **`⚙ 設定與教學 ▸`**：巢狀子選單，內含「**擴充功能設定**」與「**完整安裝與使用教學**」（編譯器安裝、PATH 設定與常用編譯參數速查）。
+   * **`⚙ 設定與教學 ▸`**：巢狀子選單，內含「**初始設定精靈**」、「**擴充功能設定**」與「**完整安裝與使用教學**」（編譯器安裝、PATH 設定與常用編譯參數速查）。
+   * **`■ 停止執行中的程式 (Ctrl+C)`**：執行中才會在右上角與左下角動態出現，遇無窮迴圈點一下即可送出 `Ctrl+C`（並附「強制關閉終端機」按鈕）。
 3. 點擊 Play 旁邊的 **`🐞` Debug 下拉選單圖示**即可免寫 `launch.json` 直接除錯：
    * **`🐞 除錯當前檔案`**：存檔 → 自動以 `-g -O0` 編譯當前 `.c` / `.cpp` → 啟動原生斷點除錯。
    * **`🐞 除錯整個資料夾`**：存檔 → 自動以 `-g -O0` 編譯資料夾所有 `*.c` 或 `*.cpp` → 啟動原生斷點除錯。
@@ -245,7 +256,7 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 | ■ | **停止 (Stop)** | `Shift+F5` | 立即停止除錯並結束程式。 |
 
 ### ⚙️ 設定選項
-到 VS Code **設定 (Settings)** 搜尋 `C++ Auto Runner` 即可調整：
+到 VS Code **設定 (Settings)** 搜尋 `C/C++ Quick Run & Debug` 即可調整：
 
 | 設定項目 | 型態 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
@@ -254,6 +265,7 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 | `cpp-auto-runner.cCompiler` | 字串 | `"gcc"` | C 語言編譯器指令，用於 `.c`（例如 `gcc`、`clang`）。 |
 | `cpp-auto-runner.cCompilerFlags` | 字串 | `"-std=c11 -Wall"` | C 語言編譯參數（例如 `-std=c11 -O2`）。 |
 | `cpp-auto-runner.outputName` | 字串 | `"main"` | 編譯整個資料夾時的執行檔主檔名（Windows 會自動補 `.exe`）。 |
+| `cpp-auto-runner.outputDirectory` | 字串 | `""` | 執行檔輸出資料夾（`""` = 與原始碼同層；填入如 `"output"` 會自動建立子資料夾，工作目錄仍維持原程式碼資料夾）。 |
 | `cpp-auto-runner.showEditorTitleMenu` | 布林值 | `true` | 是否在編輯器右上角標題列顯示 C/C++ 摺疊 Play 下拉選單。 |
 | `cpp-auto-runner.showDebugEditorTitleMenu` | 布林值 | `true` | 是否在編輯器右上角標題列顯示 C/C++ 摺疊 Debug 下拉選單。 |
 | `cpp-auto-runner.showStatusBarButtons` | 布林值 | `false` | 是否在底部狀態列顯示按鈕（開啟後由下方各別 `show*Button` 設定控制顯示項目）。 |
@@ -271,6 +283,8 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 | `cpp-auto-runner.debuggerPath` | 字串 | `""` | 自訂 `gdb` 或 `lldb` 執行檔路徑（留空代表自動偵測）。 |
 | `cpp-auto-runner.saveAllBeforeRun` | 布林值 | `true` | 編譯或執行前是否自動儲存所有未儲存檔案。 |
 | `cpp-auto-runner.clearTerminal` | 布林值 | `true` | 編譯或執行前是否先清空終端機畫面。 |
+| `cpp-auto-runner.focusTerminalOnRun` | 布林值 | `true` | 執行時是否自動聚焦到底部終端機，方便直接輸入 `cin`/`scanf` 與按 `Ctrl+C`。 |
+| `cpp-auto-runner.runInExternalTerminal` | 布林值 | `false` | Dev-C++ 風格獨立彈出視窗模式（先在 VS Code 編譯，成功後彈出獨立黑框執行，結束暫停）。 |
 | `cpp-auto-runner.language` | 字串 | `"auto"` | 介面語言（`"auto"` 自動偵測 / `"en"` 英文 / `"zh-TW"` 繁體中文）。 |
 
 ### 🗺️ 未來規劃 (Roadmap)

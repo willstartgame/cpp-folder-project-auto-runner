@@ -1,15 +1,17 @@
 # AGENTS.md
 
-Project-specific instructions for agents working in **C++ Folder Project Auto Runner**.
+Project-specific instructions for agents working in **C/C++ Quick Run & Debug** (`cpp-folder-project-auto-runner`).
 
 ## Module Map
 
-- `src/extension.ts`: VS Code extension entry point (`activate` / `deactivate`), Editor Title Bar Run/Debug submenus + optional Status Bar items, command registration, reusable terminal & debug build output management, and unified Guide Center Webview.
+- `src/extension.ts`: VS Code extension entry point (`activate` / `deactivate`), Editor Title Bar Stop/Run/Debug menus + optional Status Bar items, command registration, reusable/external terminal & build output management, first-time Setup Wizard, and unified Guide Center Webview.
 - `src/i18n.ts`: Runtime UI localization (`auto` / `en` / `zh-TW`), `resolveLanguage()`, and `getMessages()`.
-- `src/shellUtils.ts`: Pure cross-platform helpers (`detectShellType`, `escapePath`, `getCompileOutputBinary`, `resolveExistingExecutable`, `buildClearCommand`, `buildCdCommand`, `buildRunCommand`, `buildCompileAndRunCommand`). Keep terminal/filesystem logic here so it stays unit-testable without VS Code host.
+- `src/shellUtils.ts`: Pure cross-platform helpers (`detectShellType`, `escapePath`, `getCompileOutputBinary`, `resolveOutputTarget`, `resolveExistingExecutable`, `buildClearCommand`, `buildCdCommand`, `buildRunCommand`, `buildCompileAndRunCommand`, `buildExternalTerminalLaunchSpec`). Keep terminal/filesystem logic here so it stays unit-testable without VS Code host.
 - `src/debugUtils.ts`: Pure zero-`launch.json` debug helpers (`splitCompilerFlags`, `collectCompileTargets`, `buildDebugCompileArgs`, `resolveDebuggerPath`, `selectDebugAdapter`, `buildDebugConfiguration`, `hasRelevantBreakpoint`).
+- `src/setupUtils.ts`: Pure toolchain scanner (`getCommonSearchDirs`, `scanToolchains`) and language standard flag helpers (`extractStandardFlag`, `applyStandardFlag`).
+- `src/setupWizard.ts`: Bilingual HTML generator (`buildSetupWizardHtml`) for the First-Time Setup Wizard Webview.
 - `src/guideWebview.ts`: Bilingual interactive 3-tab HTML generator (`buildGuideWebviewHtml`) for the built-in Setup, Run & Debug Guide Center Webview (`setup` / `run` / `debug`).
-- `src/test/unit.test.ts`: Node built-in test suite (`node:test`) covering `i18n`, `shellUtils`, `debugUtils`, `guideWebview`, and manifest/localization checks.
+- `src/test/unit.test.ts`: Node built-in test suite (`node:test`) covering `i18n`, `shellUtils`, `debugUtils`, `setupUtils`, `setupWizard`, `guideWebview`, and manifest/localization checks.
 - `package.json`, `package.nls.json`, `package.nls.zh-tw.json`: Extension manifest and English / Traditional Chinese localization for Command Palette titles and Settings descriptions.
 - `ROADMAP.md`: Planned milestones and technical specs (`v0.2.0` C language support & compile-only buttons; `v0.3.0` incremental `.o` build cache for Folder mode).
 

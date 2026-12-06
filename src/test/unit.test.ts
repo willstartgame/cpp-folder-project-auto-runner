@@ -6,6 +6,13 @@ import * as path from 'path';
 import { getMessages, resolveLanguage } from '../i18n.js';
 import { buildGuideWebviewHtml } from '../guideWebview.js';
 import {
+    applyStandardFlag,
+    extractStandardFlag,
+    getCommonSearchDirs,
+    scanToolchains,
+} from '../setupUtils.js';
+import { buildSetupWizardHtml } from '../setupWizard.js';
+import {
     buildDebugCompileArgs,
     buildDebugConfiguration,
     collectCompileTargets,
@@ -20,6 +27,7 @@ import {
     buildCompileAndRunCommand,
     buildCompileCommand,
     buildCompileOnlyCommand,
+    buildExternalTerminalLaunchSpec,
     buildRunCommand,
     detectShellType,
     escapePath,
@@ -27,6 +35,7 @@ import {
     getFolderSourceGlob,
     isSupportedLanguage,
     resolveExistingExecutable,
+    resolveOutputTarget,
 } from '../shellUtils.js';
 
 describe('i18n', () => {
@@ -75,6 +84,20 @@ describe('i18n', () => {
             assert.ok(msg.enableStopAtEntryAction.length > 0);
             assert.ok(msg.stopAtEntryEnabledNotice.length > 0);
             assert.ok(msg.debugStartFailed.length > 0);
+            assert.ok(msg.stopProgramText.length > 0);
+            assert.ok(msg.stopProgramTooltip.length > 0);
+            assert.ok(msg.stopSentNotice.length > 0);
+            assert.ok(msg.forceCloseTerminalAction.length > 0);
+            assert.ok(msg.noActiveTerminalToStop.length > 0);
+            assert.ok(msg.firstTerminalRunTip.length > 0);
+            assert.ok(msg.openRunGuideAction.length > 0);
+            assert.ok(msg.switchToExternalTerminalAction.length > 0);
+            assert.ok(msg.externalTerminalEnabledNotice.length > 0);
+            assert.ok(msg.externalTerminalFallbackNotice.length > 0);
+            assert.ok(msg.buildCompilingProgress('main.cpp').includes('main.cpp'));
+            assert.ok(msg.buildCompileFailed.length > 0);
+            assert.ok(msg.setupWizardTitle.length > 0);
+            assert.ok(msg.setupSavedNotice.length > 0);
             assert.ok(msg.noActiveEditor.length > 0);
             assert.ok(msg.notSupportedFile.length > 0);
             assert.ok(msg.compileAndRunAction.length > 0);
@@ -142,6 +165,12 @@ describe('shellUtils', () => {
         assert.equal(buildRunCommand('main.exe', 'powershell'), "& '.\\main.exe'");
         assert.equal(buildRunCommand('main.exe', 'cmd'), '".\\main.exe"');
         assert.equal(buildRunCommand('main', 'bash'), "./'main'");
+        assert.equal(buildRunCommand('output\\main.exe', 'powershell'), "& '.\\output\\main.exe'");
+        assert.equal(buildRunCommand('output\\main.exe', 'cmd'), '".\\output\\main.exe"');
+        assert.equal(buildRunCommand('output\\main.exe', 'bash'), "./'output/main.exe'");
+        assert.equal(buildRunCommand('D:\\builds\\main.exe', 'powershell'), "& 'D:\\builds\\main.exe'");
+        assert.equal(buildRunCommand('D:\\builds\\main.exe', 'cmd'), '"D:\\builds\\main.exe"');
+        assert.equal(buildRunCommand('/tmp/builds/main', 'bash'), "'/tmp/builds/main'");
 
         assert.equal(
             buildCompileAndRunCommand('g++ main.cpp -o main.exe', "& '.\\main.exe'", 'powershell'),
@@ -249,6 +278,71 @@ describe('shellUtils', () => {
         } finally {
             fs.rmSync(tempDir, { recursive: true, force: true });
         }
+    });
+
+    test('resolveOutputTarget handles same directory, subfolders, nested paths, and absolute paths', () => {
+        const sameWin = resolveOutputTarget('D:\\work\\proj', 'main', '', 'win32');
+        assert.equal(sameWin.outputDir, 'D:\\work\\proj');
+        assert.equal(sameWin.binaryName, 'main.exe');
+        assert.equal(sameWin.commandPath, 'main.exe');
+        assert.equal(sameWin.needsDirectoryCreation, false);
+
+        const dotLinux = resolveOutputTarget('/home/user/proj', 'app', '.', 'linux');
+        assert.equal(dotLinux.outputDir, '/home/user/proj');
+        assert.equal(dotLinux.commandPath, 'app');
+        assert.equal(dotLinux.needsDirectoryCreation, false);
+
+        const subWin = resolveOutputTarget('D:\\work\\proj', 'main', 'output', 'win32');
+        assert.equal(subWin.outputDir, 'D:\\work\\proj\\output');
+        assert.equal(subWin.fullPath, 'D:\\work\\proj\\output\\main.exe');
+        assert.equal(subWin.commandPath, 'output\\main.exe');
+        assert.equal(subWin.needsDirectoryCreation, true);
+
+        const nestedLinux = resolveOutputTarget('/home/user/proj', 'main', 'build/bin', 'linux');
+        assert.equal(nestedLinux.outputDir, '/home/user/proj/build/bin');
+        assert.equal(nestedLinux.fullPath, '/home/user/proj/build/bin/main');
+        assert.equal(nestedLinux.commandPath, 'build/bin/main');
+        assert.equal(nestedLinux.needsDirectoryCreation, true);
+
+        const absWin = resolveOutputTarget('D:\\work\\proj', 'main', 'C:\\cpp-out', 'win32');
+        assert.equal(absWin.outputDir, 'C:\\cpp-out');
+        assert.equal(absWin.fullPath, 'C:\\cpp-out\\main.exe');
+        assert.equal(absWin.commandPath, 'C:\\cpp-out\\main.exe');
+        assert.equal(absWin.needsDirectoryCreation, true);
+    });
+
+    test('buildExternalTerminalLaunchSpec produces cross-platform launch commands', () => {
+        const winSpec = buildExternalTerminalLaunchSpec('D:\\work\\proj', 'my "app".exe', 'win32');
+        assert.ok(winSpec);
+        assert.equal(winSpec.command, 'cmd.exe');
+        assert.equal(winSpec.windowsVerbatimArguments, true);
+        assert.ok(winSpec.args.some(a => a.includes('pause')));
+
+        const winSubSpec = buildExternalTerminalLaunchSpec('D:\\work\\proj', 'output\\main.exe', 'win32');
+        assert.ok(winSubSpec);
+        assert.ok(winSubSpec.args.some(a => a.includes('".\\output\\main.exe"')));
+
+        const winAbsSpec = buildExternalTerminalLaunchSpec('D:\\work\\proj', 'C:\\out\\main.exe', 'win32');
+        assert.ok(winAbsSpec);
+        assert.ok(winAbsSpec.args.some(a => a.includes('"C:\\out\\main.exe"')));
+
+        const macSpec = buildExternalTerminalLaunchSpec('/tmp/my dir', 'output/app', 'darwin');
+        assert.ok(macSpec);
+        assert.equal(macSpec.command, 'osascript');
+        assert.ok(macSpec.args.some(a => a.includes("./'output/app'")));
+
+        const gnomeSpec = buildExternalTerminalLaunchSpec('/tmp/my dir', '/opt/bin/app', 'linux', 'gnome-terminal');
+        assert.ok(gnomeSpec);
+        assert.equal(gnomeSpec.command, 'gnome-terminal');
+        assert.deepEqual(gnomeSpec.args.slice(0, 3), ['--', 'sh', '-c']);
+        assert.ok(gnomeSpec.args[3].includes("'/opt/bin/app'"));
+
+        const xtermSpec = buildExternalTerminalLaunchSpec('/tmp/my dir', 'app', 'linux', 'xterm');
+        assert.ok(xtermSpec);
+        assert.equal(xtermSpec.command, 'xterm');
+        assert.deepEqual(xtermSpec.args.slice(0, 2), ['-e', 'sh']);
+
+        assert.equal(buildExternalTerminalLaunchSpec('/tmp/my dir', 'app', 'linux', undefined), undefined);
     });
 });
 
@@ -444,6 +538,8 @@ describe('guideWebview', () => {
                 '-lm',
                 '-fexec-charset=UTF-8',
                 '-g -O0',
+                'Ctrl+C',
+                'runInExternalTerminal',
                 'F5',
                 'F10',
                 'F11',
@@ -457,6 +553,100 @@ describe('guideWebview', () => {
 
         assert.ok(buildGuideWebviewHtml('zh-TW', 'debug', nonce).includes('中斷點'));
         assert.ok(buildGuideWebviewHtml('en', 'debug', nonce).includes('Breakpoint'));
+    });
+});
+
+describe('setupUtils & setupWizard', () => {
+    test('getCommonSearchDirs returns expected platform paths', () => {
+        const winDirs = getCommonSearchDirs('win32', {
+            ProgramFiles: 'C:\\Program Files',
+            'ProgramFiles(x86)': 'C:\\Program Files (x86)',
+        });
+        assert.ok(winDirs.includes('C:\\msys64\\ucrt64\\bin'));
+        assert.ok(winDirs.includes('C:\\Program Files (x86)\\Dev-Cpp\\MinGW64\\bin'));
+
+        assert.ok(getCommonSearchDirs('darwin').includes('/opt/homebrew/bin'));
+        assert.ok(getCommonSearchDirs('linux').includes('/usr/bin'));
+    });
+
+    test('scanToolchains detects PATH vs common-path tools, deduplicates, and captures versions', () => {
+        const pathGxx = path.join('C:\\msys64\\ucrt64\\bin', 'g++.exe');
+        const commonGcc = path.join('C:\\msys64\\ucrt64\\bin', 'gcc.exe');
+        const commonGdb = path.join('C:\\msys64\\ucrt64\\bin', 'gdb.exe');
+        const existing = new Set([pathGxx.toLowerCase(), commonGcc.toLowerCase(), commonGdb.toLowerCase()]);
+
+        const result = scanToolchains('win32', {
+            pathEnv: 'C:\\msys64\\ucrt64\\bin;C:\\Windows\\System32',
+            fileExists: p => existing.has(p.toLowerCase()),
+            getVersion: p => `${path.basename(p)} 14.2.0`,
+        });
+
+        assert.equal(result.cppCompilers.length, 1);
+        assert.equal(result.cppCompilers[0].command, 'g++');
+        assert.equal(result.cppCompilers[0].source, 'PATH');
+        assert.equal(result.cppCompilers[0].version, 'g++.exe 14.2.0');
+
+        assert.equal(result.cCompilers.length, 1);
+        assert.equal(result.cCompilers[0].command, 'gcc');
+        assert.equal(result.cCompilers[0].source, 'PATH');
+
+        // Also test common-path discovery when PATH is empty
+        const noPathResult = scanToolchains('win32', {
+            pathEnv: '',
+            fileExists: p => existing.has(p.toLowerCase()),
+            getVersion: () => '14.2.0',
+        });
+        assert.equal(noPathResult.cppCompilers[0].source, 'common-path');
+        assert.equal(noPathResult.cppCompilers[0].command, pathGxx);
+    });
+
+    test('extractStandardFlag and applyStandardFlag update standards cleanly', () => {
+        assert.equal(extractStandardFlag('-std=c++20 -Wall -O2', 'cpp'), 'c++20');
+        assert.equal(extractStandardFlag('-Wall -O2', 'cpp'), 'c++17');
+        assert.equal(extractStandardFlag('-Wall', 'c'), 'c11');
+
+        assert.equal(applyStandardFlag('-std=c++17 -Wall -O2', 'c++20', 'cpp'), '-std=c++20 -Wall -O2');
+        assert.equal(applyStandardFlag('-Wall -O2', 'c++23', 'cpp'), '-std=c++23 -Wall -O2');
+        assert.equal(applyStandardFlag('   ', 'c17', 'c'), '-std=c17 -Wall');
+    });
+
+    test('buildSetupWizardHtml renders bilingual setup UI with nonce CSP and escaped inputs', () => {
+        const nonce = 'wizardnonce456';
+        for (const lang of ['en', 'zh-TW'] as const) {
+            const html = buildSetupWizardHtml(
+                {
+                    resolvedLang: lang,
+                    languageSetting: 'auto',
+                    compiler: 'C:\\tools\\"g++".exe',
+                    cCompiler: 'gcc',
+                    cppStandard: 'c++20',
+                    cStandard: 'c17',
+                    outputName: 'my<app>',
+                    outputDirectory: 'output',
+                    runInExternalTerminal: true,
+                    toolchains: {
+                        cppCompilers: [{ command: 'g++', resolvedPath: '/usr/bin/g++', source: 'PATH', version: '14.1' }],
+                        cCompilers: [],
+                        debuggers: [],
+                    },
+                    hasCppTools: false,
+                    hasCodeLldb: true,
+                    hasWebfreak: false,
+                },
+                nonce
+            );
+            assert.ok(html.includes(`script-src 'nonce-${nonce}'`));
+            assert.ok(!html.includes('onclick='));
+            assert.ok(!html.includes('onchange='));
+            assert.ok(html.includes('my&lt;app&gt;'));
+            assert.ok(html.includes('C:\\tools\\&quot;g++&quot;.exe'));
+            assert.ok(html.includes('name="outputLocationMode"'));
+            assert.ok(html.includes('id="output-dir-input"'));
+            assert.ok(html.includes('value="output"'));
+            assert.ok(html.includes('id="save-setup-btn"'));
+            assert.ok(html.includes('id="skip-setup-btn"'));
+            assert.ok(html.includes('CodeLLDB'));
+        }
     });
 });
 
@@ -487,9 +677,9 @@ describe('manifest & localization', () => {
         }
     }
 
-    test('defines editor/title Run and Debug submenus with nested moreMenu and command categories', () => {
+    test('defines editor/title Stop, Run, and Debug items with nested moreMenu and command categories', () => {
         const commands = pkg.contributes.commands as Array<{ command: string; category?: string }>;
-        assert.equal(commands.length, 11);
+        assert.equal(commands.length, 13);
         for (const cmd of commands) {
             assert.equal(cmd.category, '%cmd.category%');
         }
@@ -532,6 +722,11 @@ describe('manifest & localization', () => {
         const editorTitleMenus = pkg.contributes.menus['editor/title'];
         assert.deepEqual(editorTitleMenus, [
             {
+                command: 'cpp-auto-runner.stopProgram',
+                when: 'cpp-auto-runner.hasActiveTerminal && (editorLangId == cpp || editorLangId == c)',
+                group: 'navigation@0',
+            },
+            {
                 submenu: 'cpp-auto-runner.runMenu',
                 when: 'config.cpp-auto-runner.showEditorTitleMenu && (editorLangId == cpp || editorLangId == c)',
                 group: 'navigation@1',
@@ -556,6 +751,7 @@ describe('manifest & localization', () => {
 
         const moreMenuItems = pkg.contributes.menus['cpp-auto-runner.moreMenu'];
         assert.deepEqual(moreMenuItems, [
+            { command: 'cpp-auto-runner.openSetupWizard', group: '1_settings@0' },
             { command: 'cpp-auto-runner.openSettings', group: '1_settings@1' },
             { command: 'cpp-auto-runner.showUsageGuide', group: '1_settings@2' },
         ]);
@@ -566,6 +762,8 @@ describe('manifest & localization', () => {
             { command: 'cpp-auto-runner.debugFolder', group: '2_folder@1' },
             { command: 'cpp-auto-runner.showDebugGuide', group: '3_help@1' },
         ]);
+
+        assert.deepEqual(pkg.contributes.taskDefinitions, [{ type: 'cpp-auto-runner' }]);
     });
 
     test('includes clickable guide command links in compiler and flag markdownDescriptions', () => {
@@ -592,7 +790,12 @@ describe('manifest & localization', () => {
     });
 
     test('sets expected defaults for title menus, status bar buttons, and debug settings', () => {
+        assert.equal(pkg.name, 'cpp-folder-project-auto-runner');
+        assert.equal(pkg.displayName, 'C/C++ Quick Run & Debug');
+
         const props = pkg.contributes.configuration.properties;
+        assert.equal(props['cpp-auto-runner.outputDirectory'].type, 'string');
+        assert.equal(props['cpp-auto-runner.outputDirectory'].default, '');
         assert.equal(props['cpp-auto-runner.showEditorTitleMenu'].type, 'boolean');
         assert.equal(props['cpp-auto-runner.showEditorTitleMenu'].default, true);
         assert.equal(props['cpp-auto-runner.showDebugEditorTitleMenu'].type, 'boolean');
@@ -605,6 +808,10 @@ describe('manifest & localization', () => {
         assert.equal(props['cpp-auto-runner.debugStopAtEntry'].default, false);
         assert.equal(props['cpp-auto-runner.debuggerBackend'].default, 'auto');
         assert.equal(props['cpp-auto-runner.debuggerPath'].default, '');
+        assert.equal(props['cpp-auto-runner.focusTerminalOnRun'].type, 'boolean');
+        assert.equal(props['cpp-auto-runner.focusTerminalOnRun'].default, true);
+        assert.equal(props['cpp-auto-runner.runInExternalTerminal'].type, 'boolean');
+        assert.equal(props['cpp-auto-runner.runInExternalTerminal'].default, false);
     });
 
     test('resolves every package.json localization placeholder in package.nls.json and package.nls.zh-tw.json', () => {

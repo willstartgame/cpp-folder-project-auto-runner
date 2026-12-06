@@ -37,6 +37,20 @@ export interface UiMessages {
     notSupportedFile: string;
     executableNotFound: (binaryName: string) => string;
     compileAndRunAction: string;
+    stopProgramText: string;
+    stopProgramTooltip: string;
+    stopSentNotice: string;
+    forceCloseTerminalAction: string;
+    noActiveTerminalToStop: string;
+    firstTerminalRunTip: string;
+    openRunGuideAction: string;
+    switchToExternalTerminalAction: string;
+    externalTerminalEnabledNotice: string;
+    externalTerminalFallbackNotice: string;
+    buildCompilingProgress: (target: string) => string;
+    buildCompileFailed: string;
+    setupWizardTitle: string;
+    setupSavedNotice: string;
 }
 
 function sourceExtension(lang: SupportedLanguage): string {
@@ -88,13 +102,13 @@ const MESSAGES: Record<ResolvedLanguage, UiMessages> = {
         debugFolderText: '$(debug-alt) Debug Folder',
         debugFolderTooltip: (lang: SupportedLanguage) =>
             `Auto-save, compile all ${sourceExtension(lang)} files in folder with debug symbols (-g), and start debugging with breakpoints`,
-        guidePanelTitle: 'C++ Auto Runner — Setup, Run & Debug Guide',
+        guidePanelTitle: 'C/C++ Quick Run & Debug — Setup, Run & Debug Guide',
         debugCompilingProgress: (target: string) =>
             `Compiling ${target} with debug symbols (-g)...`,
         debugNoSourceFiles: (ext: string) =>
             `No ${ext} source files were found in this folder to debug.`,
         debugCompileFailed:
-            'Compilation failed, so debugging could not start. Computers need to translate (compile) C/C++ code before running it — please check the "C++ Auto Runner (Debug Build)" output panel for syntax or linker errors.',
+            'Compilation failed, so debugging could not start. Computers need to translate (compile) C/C++ code before running it — please check the "C/C++ Quick Run & Debug (Build)" output panel for syntax or linker errors.',
         debugCompilerNotFound: (compiler: string) =>
             `Compiler "${compiler}" was not found. Please install GCC or Clang (e.g. MinGW-w64 / MSYS2 on Windows, Xcode CLT on macOS) and make sure it is in your system PATH, or update the compiler setting.`,
         debugAdapterNotInstalled: (preference: string) =>
@@ -112,12 +126,33 @@ const MESSAGES: Record<ResolvedLanguage, UiMessages> = {
         stopAtEntryEnabledNotice:
             'Enabled "Stop at main()": future debug sessions will automatically pause at the first line of main().',
         debugStartFailed:
-            'Could not start the debugger session. Please check that your debugger (gdb or lldb) is installed and inspect the "C++ Auto Runner (Debug Build)" output panel.',
+            'Could not start the debugger session. Please check that your debugger (gdb or lldb) is installed and inspect the "C/C++ Quick Run & Debug (Build)" output panel.',
         noActiveEditor: 'Please open a C or C++ file first.',
         notSupportedFile: 'The active file is not a C or C++ file. Please switch to a .c or .cpp file and try again.',
         executableNotFound: (binaryName: string) =>
             `Executable "${binaryName}" was not found. Please use Compile & Run first.`,
         compileAndRunAction: 'Compile & Run',
+        stopProgramText: '$(debug-stop) Stop (Ctrl+C)',
+        stopProgramTooltip:
+            'Send Ctrl+C to stop the running program in the terminal (great for infinite loops)',
+        stopSentNotice:
+            'Sent Ctrl+C to the C/C++ Quick Run & Debug terminal. If the program is still stuck, click "Force Close Terminal".',
+        forceCloseTerminalAction: 'Force Close Terminal',
+        noActiveTerminalToStop: 'No running C/C++ Quick Run & Debug terminal is currently open.',
+        firstTerminalRunTip:
+            'Tip: Your program runs in the bottom Terminal panel (focused automatically for cin/scanf input). To stop an infinite loop anytime, click the ■ Stop button or press Ctrl+C — or switch to Dev-C++ style pop-out windows.',
+        openRunGuideAction: 'View Terminal Guide',
+        switchToExternalTerminalAction: 'Switch to Pop-out Window Mode',
+        externalTerminalEnabledNotice:
+            'Enabled Pop-out Window Mode (runInExternalTerminal): compiled programs will now launch in a separate console window like Dev-C++.',
+        externalTerminalFallbackNotice:
+            'No supported external terminal emulator was found on PATH; running in the VS Code bottom terminal instead.',
+        buildCompilingProgress: (target: string) => `Compiling ${target}...`,
+        buildCompileFailed:
+            'Compilation failed. Please check the "C/C++ Quick Run & Debug (Build)" output panel for syntax or linker errors.',
+        setupWizardTitle: 'C/C++ Quick Run & Debug — Quick Setup',
+        setupSavedNotice:
+            'Setup saved! Use the top-right C+▶ button to run and C+🐞 to debug.',
     },
     'zh-TW': {
         compileRunFileText: '$(play) 編譯並執行檔案',
@@ -143,13 +178,13 @@ const MESSAGES: Record<ResolvedLanguage, UiMessages> = {
         debugFolderText: '$(debug-alt) 除錯資料夾',
         debugFolderTooltip: (lang: SupportedLanguage) =>
             `點擊：自動存檔 → 加入除錯資訊 (-g) 編譯資料夾所有 ${sourceExtension(lang)} → 啟動斷點除錯（免設定 launch.json）`,
-        guidePanelTitle: 'C++ Auto Runner — 完整教學中心',
+        guidePanelTitle: 'C/C++ Quick Run & Debug — 完整教學中心',
         debugCompilingProgress: (target: string) =>
             `正在編譯 ${target}（加入除錯資訊 -g，電腦需要先編譯才能執行與除錯）...`,
         debugNoSourceFiles: (ext: string) =>
             `此資料夾中找不到任何 ${ext} 原始碼檔案可供除錯。`,
         debugCompileFailed:
-            '編譯失敗，因此無法啟動除錯！電腦必須先把 C/C++ 程式碼翻譯（編譯）成執行檔才能執行與暫停檢查，請查看下方「C++ Auto Runner (Debug Build)」輸出視窗中的錯誤行號與訊息。',
+            '編譯失敗，因此無法啟動除錯！電腦必須先把 C/C++ 程式碼翻譯（編譯）成執行檔才能執行與暫停檢查，請查看下方「C/C++ Quick Run & Debug (Build)」輸出視窗中的錯誤行號與訊息。',
         debugCompilerNotFound: (compiler: string) =>
             `找不到編譯器「${compiler}」。請確認已安裝 GCC / Clang（例如 Windows 的 MinGW-w64 / MSYS2，或 macOS 的 Xcode Command Line Tools）並加入系統 PATH，或在設定中指定正確路徑。`,
         debugAdapterNotInstalled: (preference: string) =>
@@ -167,12 +202,32 @@ const MESSAGES: Record<ResolvedLanguage, UiMessages> = {
         stopAtEntryEnabledNotice:
             '已開啟「自動停在 main() 第一行」：下次按除錯時，程式會自動停在 main() 開頭方便你一步一步追蹤。',
         debugStartFailed:
-            '無法啟動除錯器，請確認電腦已安裝對應的 gdb 或 lldb 除錯器，並檢查「C++ Auto Runner (Debug Build)」輸出視窗。',
+            '無法啟動除錯器，請確認電腦已安裝對應的 gdb 或 lldb 除錯器，並檢查「C/C++ Quick Run & Debug (Build)」輸出視窗。',
         noActiveEditor: '請先打開一個 C 或 C++ 檔案！',
         notSupportedFile: '目前開啟的不是 C 或 C++ 檔案，請切換到 .c 或 .cpp 檔後再試！',
         executableNotFound: (binaryName: string) =>
             `找不到執行檔「${binaryName}」，請先使用「編譯並執行 (Compile & Run)」。`,
         compileAndRunAction: '立即編譯並執行',
+        stopProgramText: '$(debug-stop) 停止程式 (Ctrl+C)',
+        stopProgramTooltip: '對終端機送出 Ctrl+C 來中止執行中的程式（適合卡在無窮迴圈時使用）',
+        stopSentNotice:
+            '已對終端機送出 Ctrl+C 中斷程式。若程式仍卡在無窮迴圈，可點擊「強制關閉終端機」。',
+        forceCloseTerminalAction: '強制關閉終端機',
+        noActiveTerminalToStop: '目前沒有開啟中的 C/C++ Quick Run & Debug 終端機。',
+        firstTerminalRunTip:
+            '小提示：程式在下方「終端機 (Terminal)」執行（已自動聚焦可直接輸入 cin / scanf）。若遇無窮迴圈想中途停止，請點「■ 停止程式」按鈕或按 Ctrl+C，也可改用 Dev-C++ 風格彈出視窗。',
+        openRunGuideAction: '查看終端機說明',
+        switchToExternalTerminalAction: '改用獨立彈出視窗模式',
+        externalTerminalEnabledNotice:
+            '已開啟「Dev-C++ 風格獨立彈出視窗模式 (runInExternalTerminal)」：編譯成功後將彈出獨立視窗執行，按右上角 ✕ 即可關閉。',
+        externalTerminalFallbackNotice:
+            '找不到可用的系統外部終端機，已自動改回使用 VS Code 底部終端機執行。',
+        buildCompilingProgress: (target: string) => `正在編譯 ${target}...`,
+        buildCompileFailed:
+            '編譯失敗，請查看下方「C/C++ Quick Run & Debug (Build)」輸出視窗中的錯誤行號與訊息。',
+        setupWizardTitle: 'C/C++ Quick Run & Debug — 初始設定精靈',
+        setupSavedNotice:
+            '初始設定已儲存！點擊右上角 C+▶ 即可編譯執行，點擊 C+🐞 即可除錯。',
     },
 };
 

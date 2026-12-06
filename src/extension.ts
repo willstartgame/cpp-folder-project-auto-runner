@@ -1,9 +1,17 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import * as childProcess from 'child_process';
-import { getMessages, ResolvedLanguage, resolveLanguage, UiMessages } from './i18n.js';
+import { getMessages, LanguageSetting, ResolvedLanguage, resolveLanguage, UiMessages } from './i18n.js';
 import { buildGuideWebviewHtml, GuideTab } from './guideWebview.js';
+import {
+    applyStandardFlag,
+    extractStandardFlag,
+    scanToolchains,
+    ToolchainScanResult,
+} from './setupUtils.js';
+import { buildSetupWizardHtml } from './setupWizard.js';
 import {
     BreakpointDescriptor,
     buildDebugCompileArgs,
@@ -11,6 +19,7 @@ import {
     collectCompileTargets,
     hasRelevantBreakpoint,
     selectDebugAdapter,
+    splitCompilerFlags,
 } from './debugUtils.js';
 import {
     buildCdCommand,
@@ -18,12 +27,16 @@ import {
     buildCompileAndRunCommand,
     buildCompileCommand,
     buildCompileOnlyCommand,
+    buildExternalTerminalLaunchSpec,
     buildRunCommand,
     CompileMode,
     detectShellType,
     getCompileOutputBinary,
     isSupportedLanguage,
+    LINUX_EXTERNAL_TERMINALS,
+    OutputTarget,
     resolveExistingExecutable,
+    resolveOutputTarget,
     ShellType,
     SupportedLanguage,
 } from './shellUtils.js';
@@ -42,14 +55,25 @@ const KNOWN_DEBUG_EXTENSION_IDS = [
     'webfreak.debug',
 ] as const;
 
-// Reuse the same terminal instance to avoid spawning a new one on every run.
+const SETUP_COMPLETED_STATE_KEY = 'cpp-auto-runner.hasCompletedSetup';
+const TERMINAL_TIP_SHOWN_STATE_KEY = 'cpp-auto-runner.hasShownTerminalRunTip';
+
+// Reuse the same terminal instance to avoid spawning a new one on every fallback run.
 let runnerTerminal: vscode.Terminal | undefined;
+let activeTaskExecution: vscode.TaskExecution | undefined;
+let taskEndResolvers: Array<() => void> = [];
 let guidePanel: vscode.WebviewPanel | undefined;
 let guideActiveTab: GuideTab = 'setup';
 let guideOverrideLang: ResolvedLanguage | undefined;
+let setupWizardPanel: vscode.WebviewPanel | undefined;
+let setupWizardPreviewLangSetting: LanguageSetting | undefined;
+let setupWizardCachedToolchains: ToolchainScanResult | undefined;
 
 export function activate(context: vscode.ExtensionContext) {
     // ── 1. Status Bar Buttons & Output Channel ─────────────────────────
+    const statusBarStopProgram = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 108);
+    statusBarStopProgram.command = 'cpp-auto-runner.stopProgram';
+
     const statusBarCompileRunFile = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 107);
     statusBarCompileRunFile.command = 'cpp-auto-runner.runActiveFile';
 
@@ -74,9 +98,16 @@ export function activate(context: vscode.ExtensionContext) {
     const statusBarDebugFolder = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
     statusBarDebugFolder.command = 'cpp-auto-runner.debugFolder';
 
-    const debugOutputChannel = vscode.window.createOutputChannel('C++ Auto Runner (Debug Build)');
+    const buildOutputChannel = vscode.window.createOutputChannel('C/C++ Quick Run & Debug (Build)');
 
-    function getResolvedLanguage(config = vscode.workspace.getConfiguration('cpp-auto-runner')) {
+    function normalizeLanguageSetting(value: string | undefined): LanguageSetting {
+        if (value === 'en' || value === 'zh-TW') {
+            return value;
+        }
+        return 'auto';
+    }
+
+    function getResolvedLanguage(config = vscode.workspace.getConfiguration('cpp-auto-runner')): ResolvedLanguage {
         const langSetting = config.get<string>('language', 'auto');
         return resolveLanguage(langSetting, vscode.env.language);
     }
@@ -93,11 +124,30 @@ export function activate(context: vscode.ExtensionContext) {
         }
     }
 
+    function isRunnerTerminalActive(): boolean {
+        return Boolean(activeTaskExecution) || Boolean(runnerTerminal && runnerTerminal.exitStatus === undefined);
+    }
+
+    function syncStopButtonState(
+        editor = vscode.window.activeTextEditor,
+        messages = getCurrentMessages()
+    ) {
+        const active = isRunnerTerminalActive();
+        void vscode.commands.executeCommand('setContext', 'cpp-auto-runner.hasActiveTerminal', active);
+
+        statusBarStopProgram.text = messages.stopProgramText;
+        statusBarStopProgram.tooltip = messages.stopProgramTooltip;
+        const showStop = active && Boolean(editor && isSupportedLanguage(editor.document.languageId));
+        setButtonVisibility(statusBarStopProgram, showStop);
+    }
+
     function updateStatusBar() {
         const editor = vscode.window.activeTextEditor;
         const config = vscode.workspace.getConfiguration('cpp-auto-runner');
         const messages = getCurrentMessages(config);
         const showStatusBarButtons = config.get<boolean>('showStatusBarButtons', false);
+
+        syncStopButtonState(editor, messages);
 
         if (showStatusBarButtons && editor && isSupportedLanguage(editor.document.languageId)) {
             const lang = editor.document.languageId;
@@ -190,6 +240,143 @@ export function activate(context: vscode.ExtensionContext) {
         });
     }
 
+    function renderSetupWizardPanel(rescan: boolean) {
+        if (!setupWizardPanel) {
+            return;
+        }
+        const config = vscode.workspace.getConfiguration('cpp-auto-runner');
+        const effectiveLangSetting = setupWizardPreviewLangSetting ?? normalizeLanguageSetting(config.get<string>('language', 'auto'));
+        const resolvedLang = resolveLanguage(effectiveLangSetting, vscode.env.language);
+        if (!setupWizardCachedToolchains || rescan) {
+            setupWizardCachedToolchains = scanToolchains(process.platform);
+        }
+
+        const compilerFlags = config.get<string>('compilerFlags', '-std=c++17 -Wall');
+        const cCompilerFlags = config.get<string>('cCompilerFlags', '-std=c11 -Wall');
+        const nonce = crypto.randomBytes(16).toString('hex');
+
+        setupWizardPanel.title = getMessages(resolvedLang).setupWizardTitle;
+        setupWizardPanel.webview.html = buildSetupWizardHtml(
+            {
+                resolvedLang,
+                languageSetting: effectiveLangSetting,
+                compiler: config.get<string>('compiler', 'g++'),
+                cCompiler: config.get<string>('cCompiler', 'gcc'),
+                cppStandard: extractStandardFlag(compilerFlags, 'cpp'),
+                cStandard: extractStandardFlag(cCompilerFlags, 'c'),
+                outputName: config.get<string>('outputName', 'main'),
+                outputDirectory: config.get<string>('outputDirectory', ''),
+                runInExternalTerminal: config.get<boolean>('runInExternalTerminal', false),
+                toolchains: setupWizardCachedToolchains,
+                hasCppTools: vscode.extensions.getExtension('ms-vscode.cpptools') !== undefined,
+                hasCodeLldb: vscode.extensions.getExtension('vadimcn.vscode-lldb') !== undefined,
+                hasWebfreak: vscode.extensions.getExtension('webfreak.debug') !== undefined,
+            },
+            nonce
+        );
+    }
+
+    function openSetupWizardPanel() {
+        if (setupWizardPanel) {
+            renderSetupWizardPanel(true);
+            setupWizardPanel.reveal(vscode.ViewColumn.Active);
+            return;
+        }
+
+        const initialLang = getResolvedLanguage();
+        setupWizardPanel = vscode.window.createWebviewPanel(
+            'cppAutoRunnerSetupWizard',
+            getMessages(initialLang).setupWizardTitle,
+            vscode.ViewColumn.Active,
+            { enableScripts: true }
+        );
+        renderSetupWizardPanel(true);
+
+        setupWizardPanel.webview.onDidReceiveMessage(
+            async (message: {
+                type?: string;
+                languageSetting?: string;
+                tab?: string;
+                extensionId?: string;
+                payload?: {
+                    languageSetting?: string;
+                    compiler?: string;
+                    cCompiler?: string;
+                    cppStandard?: string;
+                    cStandard?: string;
+                    outputName?: string;
+                    outputDirectory?: string;
+                    runInExternalTerminal?: boolean;
+                };
+            }) => {
+                if (message?.type === 'previewLanguage') {
+                    setupWizardPreviewLangSetting = normalizeLanguageSetting(message.languageSetting);
+                    renderSetupWizardPanel(false);
+                    return;
+                }
+                if (message?.type === 'rescan') {
+                    renderSetupWizardPanel(true);
+                    return;
+                }
+                if (message?.type === 'openGuide') {
+                    const tab: GuideTab = message.tab === 'run' || message.tab === 'debug' ? message.tab : 'setup';
+                    openGuidePanel(tab);
+                    return;
+                }
+                if (message?.type === 'installDebugger' && message.extensionId) {
+                    await vscode.commands.executeCommand('workbench.extensions.search', message.extensionId);
+                    return;
+                }
+                if (message?.type === 'skip') {
+                    await context.globalState.update(SETUP_COMPLETED_STATE_KEY, true);
+                    setupWizardPanel?.dispose();
+                    return;
+                }
+                if (message?.type === 'save' && message.payload) {
+                    const cfg = vscode.workspace.getConfiguration('cpp-auto-runner');
+                    const langSetting = normalizeLanguageSetting(message.payload.languageSetting);
+                    const nextCompiler = (message.payload.compiler || '').trim() || 'g++';
+                    const nextCCompiler = (message.payload.cCompiler || '').trim() || 'gcc';
+                    const nextOutputName = (message.payload.outputName || '').trim() || 'main';
+                    const nextOutputDir = (message.payload.outputDirectory || '').trim();
+                    const nextCppFlags = applyStandardFlag(
+                        cfg.get<string>('compilerFlags', '-std=c++17 -Wall'),
+                        message.payload.cppStandard || 'c++17',
+                        'cpp'
+                    );
+                    const nextCFlags = applyStandardFlag(
+                        cfg.get<string>('cCompilerFlags', '-std=c11 -Wall'),
+                        message.payload.cStandard || 'c11',
+                        'c'
+                    );
+                    const nextExternal = Boolean(message.payload.runInExternalTerminal);
+
+                    await cfg.update('language', langSetting, vscode.ConfigurationTarget.Global);
+                    await cfg.update('compiler', nextCompiler, vscode.ConfigurationTarget.Global);
+                    await cfg.update('cCompiler', nextCCompiler, vscode.ConfigurationTarget.Global);
+                    await cfg.update('compilerFlags', nextCppFlags, vscode.ConfigurationTarget.Global);
+                    await cfg.update('cCompilerFlags', nextCFlags, vscode.ConfigurationTarget.Global);
+                    await cfg.update('outputName', nextOutputName, vscode.ConfigurationTarget.Global);
+                    await cfg.update('outputDirectory', nextOutputDir, vscode.ConfigurationTarget.Global);
+                    await cfg.update('runInExternalTerminal', nextExternal, vscode.ConfigurationTarget.Global);
+                    await context.globalState.update(SETUP_COMPLETED_STATE_KEY, true);
+
+                    const savedMessages = getMessages(resolveLanguage(langSetting, vscode.env.language));
+                    setupWizardPanel?.dispose();
+                    void vscode.window.showInformationMessage(savedMessages.setupSavedNotice);
+                }
+            },
+            undefined,
+            context.subscriptions
+        );
+
+        setupWizardPanel.onDidDispose(() => {
+            setupWizardPanel = undefined;
+            setupWizardPreviewLangSetting = undefined;
+            void context.globalState.update(SETUP_COMPLETED_STATE_KEY, true);
+        });
+    }
+
     updateStatusBar();
     context.subscriptions.push(
         vscode.window.onDidChangeActiveTextEditor(updateStatusBar),
@@ -201,9 +388,13 @@ export function activate(context: vscode.ExtensionContext) {
                     guideOverrideLang = undefined;
                     renderGuidePanel(guideActiveTab);
                 }
+                if (setupWizardPanel) {
+                    renderSetupWizardPanel(false);
+                }
             }
         }),
-        debugOutputChannel,
+        buildOutputChannel,
+        statusBarStopProgram,
         statusBarCompileRunFile,
         statusBarCompileOnlyFile,
         statusBarRunOnlyFile,
@@ -214,12 +405,36 @@ export function activate(context: vscode.ExtensionContext) {
         statusBarDebugFolder
     );
 
-    // ── 2. Track Terminal Disposal ─────────────────────────────────────
+    function handleTaskEnded(execution: vscode.TaskExecution) {
+        if (!activeTaskExecution || execution !== activeTaskExecution) {
+            return;
+        }
+        activeTaskExecution = undefined;
+        const resolvers = taskEndResolvers;
+        taskEndResolvers = [];
+        for (const resolve of resolvers) {
+            resolve();
+        }
+        syncStopButtonState();
+    }
+
+    // ── 2. Track Terminal & Task Disposal ──────────────────────────────
     context.subscriptions.push(
         vscode.window.onDidCloseTerminal(closedTerminal => {
             if (closedTerminal === runnerTerminal) {
                 runnerTerminal = undefined;
+                syncStopButtonState();
             }
+        }),
+        vscode.tasks.onDidEndTaskProcess(e => {
+            handleTaskEnded(e.execution);
+        }),
+        vscode.tasks.onDidEndTask(e => {
+            handleTaskEnded(e.execution);
+        }),
+        vscode.tasks.registerTaskProvider('cpp-auto-runner', {
+            provideTasks: () => [],
+            resolveTask: () => undefined,
         })
     );
 
@@ -270,11 +485,17 @@ export function activate(context: vscode.ExtensionContext) {
         };
     }
 
-    function prepareTerminal(dirPath: string, shellType: ShellType, clearTerminal: boolean): vscode.Terminal {
+    function prepareTerminal(
+        dirPath: string,
+        shellType: ShellType,
+        clearTerminal: boolean,
+        focusTerminal: boolean
+    ): vscode.Terminal {
         if (!runnerTerminal || runnerTerminal.exitStatus !== undefined) {
-            runnerTerminal = vscode.window.createTerminal('C++ Auto Runner');
+            runnerTerminal = vscode.window.createTerminal('C/C++ Quick Run & Debug');
         }
-        runnerTerminal.show(true);
+        runnerTerminal.show(!focusTerminal);
+        syncStopButtonState();
 
         if (clearTerminal) {
             runnerTerminal.sendText(buildClearCommand(shellType));
@@ -283,81 +504,157 @@ export function activate(context: vscode.ExtensionContext) {
         return runnerTerminal;
     }
 
-    // ── 4. Core Compile / Compile & Run / Run-Only Logic ───────────────
-    async function compileProject(mode: CompileMode, runAfterCompile: boolean) {
-        const config = vscode.workspace.getConfiguration('cpp-auto-runner');
-        const messages = getCurrentMessages(config);
-
-        const ctx = getActiveSourceContext(mode, config, messages);
-        if (!ctx) {
+    function maybeShowFirstTerminalRunTip(messages: UiMessages) {
+        if (context.globalState.get<boolean>(TERMINAL_TIP_SHOWN_STATE_KEY, false)) {
             return;
         }
-
-        const saveAllBeforeRun = config.get<boolean>('saveAllBeforeRun', true);
-        const clearTerminal = config.get<boolean>('clearTerminal', true);
-
-        if (saveAllBeforeRun) {
-            await vscode.workspace.saveAll();
-        }
-
-        const { compiler, compilerFlags } = getCompilerSettings(ctx.language, config);
-        const shellType = detectShellType(vscode.env.shell || '', process.platform);
-        const outputBinary = getCompileOutputBinary(ctx.baseOutputName, process.platform);
-
-        const terminal = prepareTerminal(ctx.dirPath, shellType, clearTerminal);
-        const compileCommand = buildCompileCommand(
-            compiler,
-            compilerFlags,
-            mode,
-            ctx.fileName,
-            ctx.language,
-            outputBinary,
-            shellType
-        );
-
-        if (runAfterCompile) {
-            const runCommand = buildRunCommand(outputBinary, shellType);
-            terminal.sendText(buildCompileAndRunCommand(compileCommand, runCommand, shellType));
-        } else {
-            terminal.sendText(buildCompileOnlyCommand(compileCommand, outputBinary, shellType));
-        }
+        void context.globalState.update(TERMINAL_TIP_SHOWN_STATE_KEY, true);
+        void vscode.window
+            .showInformationMessage(
+                messages.firstTerminalRunTip,
+                messages.openRunGuideAction,
+                messages.switchToExternalTerminalAction
+            )
+            .then(async choice => {
+                if (choice === messages.openRunGuideAction) {
+                    openGuidePanel('run');
+                } else if (choice === messages.switchToExternalTerminalAction) {
+                    await vscode.workspace
+                        .getConfiguration('cpp-auto-runner')
+                        .update('runInExternalTerminal', true, vscode.ConfigurationTarget.Global);
+                    void vscode.window.showInformationMessage(messages.externalTerminalEnabledNotice);
+                }
+            });
     }
 
-    async function runExistingExecutable(mode: CompileMode) {
-        const config = vscode.workspace.getConfiguration('cpp-auto-runner');
-        const messages = getCurrentMessages(config);
-        const clearTerminal = config.get<boolean>('clearTerminal', true);
-
-        const ctx = getActiveSourceContext(mode, config, messages);
-        if (!ctx) {
-            return;
-        }
-
-        const resolved = resolveExistingExecutable(ctx.dirPath, ctx.baseOutputName, process.platform);
-        if (!resolved.found) {
-            const choice = await vscode.window.showWarningMessage(
-                messages.executableNotFound(resolved.expectedBinaryName),
-                messages.compileAndRunAction
-            );
-            if (choice === messages.compileAndRunAction) {
-                await compileProject(mode, true);
+    function findLinuxExternalTerminal(): string | undefined {
+        const pathEnv = process.env.PATH || '';
+        const pathDirs = pathEnv.split(':').filter(dir => dir.length > 0);
+        for (const term of LINUX_EXTERNAL_TERMINALS) {
+            for (const dir of pathDirs) {
+                const candidate = path.join(dir, term);
+                try {
+                    const stat = fs.statSync(candidate);
+                    if (!stat.isFile()) {
+                        continue;
+                    }
+                    fs.accessSync(candidate, fs.constants.X_OK);
+                    return term;
+                } catch {
+                    // Try next PATH entry.
+                }
             }
+        }
+        return undefined;
+    }
+
+    function terminateActiveTaskAndWait(): Promise<void> {
+        if (!activeTaskExecution) {
+            return Promise.resolve();
+        }
+        const pendingExecution = activeTaskExecution;
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = () => {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                clearTimeout(timer);
+                resolve();
+            };
+            const timer = setTimeout(() => {
+                if (activeTaskExecution === pendingExecution) {
+                    activeTaskExecution = undefined;
+                    syncStopButtonState();
+                }
+                finish();
+            }, 1500);
+            taskEndResolvers.push(finish);
+            pendingExecution.terminate();
+        });
+    }
+
+    async function runCommandInIntegratedTerminal(
+        dirPath: string,
+        commandLine: string,
+        shellType: ShellType,
+        clearTerminal: boolean,
+        focusTerminal: boolean
+    ) {
+        await terminateActiveTaskAndWait();
+
+        try {
+            const workspaceFolder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(dirPath));
+            const scope: vscode.WorkspaceFolder | vscode.TaskScope.Workspace =
+                workspaceFolder ?? vscode.TaskScope.Workspace;
+            const task = new vscode.Task(
+                { type: 'cpp-auto-runner' },
+                scope,
+                'C/C++ Quick Run & Debug',
+                'C/C++ Quick Run & Debug',
+                new vscode.ShellExecution(commandLine, { cwd: dirPath }),
+                []
+            );
+            task.presentationOptions = {
+                reveal: vscode.TaskRevealKind.Always,
+                panel: vscode.TaskPanelKind.Dedicated,
+                clear: clearTerminal,
+                focus: focusTerminal,
+                echo: true,
+                showReuseMessage: false,
+            };
+
+            const execution = await vscode.tasks.executeTask(task);
+            activeTaskExecution = execution;
+            syncStopButtonState();
+        } catch {
+            const terminal = prepareTerminal(dirPath, shellType, clearTerminal, focusTerminal);
+            terminal.sendText(commandLine);
+        }
+    }
+
+    async function launchInExternalOrFallback(
+        dirPath: string,
+        binaryName: string,
+        clearTerminal: boolean,
+        focusTerminal: boolean,
+        messages: UiMessages
+    ) {
+        const linuxTerm = process.platform !== 'win32' && process.platform !== 'darwin'
+            ? findLinuxExternalTerminal()
+            : undefined;
+        const spec = buildExternalTerminalLaunchSpec(dirPath, binaryName, process.platform, linuxTerm);
+        if (!spec) {
+            void vscode.window.showWarningMessage(messages.externalTerminalFallbackNotice);
+            const shellType = detectShellType(vscode.env.shell || '', process.platform);
+            await runCommandInIntegratedTerminal(
+                dirPath,
+                buildRunCommand(binaryName, shellType),
+                shellType,
+                clearTerminal,
+                focusTerminal
+            );
             return;
         }
 
-        const shellType = detectShellType(vscode.env.shell || '', process.platform);
-        const terminal = prepareTerminal(ctx.dirPath, shellType, clearTerminal);
-        terminal.sendText(buildRunCommand(resolved.binaryName, shellType));
+        const child = childProcess.spawn(spec.command, spec.args, {
+            cwd: spec.cwd,
+            detached: true,
+            stdio: 'ignore',
+            windowsVerbatimArguments: spec.windowsVerbatimArguments,
+        });
+        child.unref();
     }
 
-    function compileForDebug(
+    function compileWithOutputChannel(
         compiler: string,
         args: string[],
         dirPath: string,
         outputChannel: vscode.OutputChannel
     ): Promise<{ ok: boolean; notFound: boolean }> {
         outputChannel.clear();
-        outputChannel.appendLine(`[C++ Auto Runner] Running: ${compiler} ${args.join(' ')}`);
+        outputChannel.appendLine(`[C/C++ Quick Run & Debug] Running: ${compiler} ${args.join(' ')}`);
 
         return new Promise(resolve => {
             let settled = false;
@@ -377,7 +674,7 @@ export function activate(context: vscode.ExtensionContext) {
                     return;
                 }
                 settled = true;
-                outputChannel.appendLine(`[C++ Auto Runner] Failed to invoke compiler: ${err.message}`);
+                outputChannel.appendLine(`[C/C++ Quick Run & Debug] Failed to invoke compiler: ${err.message}`);
                 resolve({ ok: false, notFound: err.code === 'ENOENT' });
             });
             child.on('close', code => {
@@ -388,6 +685,187 @@ export function activate(context: vscode.ExtensionContext) {
                 resolve({ ok: code === 0, notFound: false });
             });
         });
+    }
+
+    function ensureOutputDirectory(outputTarget: OutputTarget) {
+        if (outputTarget.needsDirectoryCreation) {
+            fs.mkdirSync(outputTarget.outputDir, { recursive: true });
+        }
+    }
+
+    // ── 4. Core Compile / Compile & Run / Run-Only / Stop Logic ────────
+    async function compileProject(mode: CompileMode, runAfterCompile: boolean) {
+        const config = vscode.workspace.getConfiguration('cpp-auto-runner');
+        const messages = getCurrentMessages(config);
+
+        const ctx = getActiveSourceContext(mode, config, messages);
+        if (!ctx) {
+            return;
+        }
+
+        const saveAllBeforeRun = config.get<boolean>('saveAllBeforeRun', true);
+        const clearTerminal = config.get<boolean>('clearTerminal', true);
+        const focusTerminal = config.get<boolean>('focusTerminalOnRun', true);
+        const runInExternalTerminal = config.get<boolean>('runInExternalTerminal', false);
+        const outputDirectory = config.get<string>('outputDirectory', '');
+
+        if (saveAllBeforeRun) {
+            await vscode.workspace.saveAll();
+        }
+
+        const { compiler, compilerFlags } = getCompilerSettings(ctx.language, config);
+        const outputTarget = resolveOutputTarget(ctx.dirPath, ctx.baseOutputName, outputDirectory, process.platform);
+        ensureOutputDirectory(outputTarget);
+
+        if (runAfterCompile && runInExternalTerminal) {
+            const targetFiles = collectCompileTargets(ctx.dirPath, mode, ctx.fileName, ctx.language);
+            if (targetFiles.length === 0) {
+                const ext = ctx.language === 'c' ? '.c' : '.cpp';
+                vscode.window.showErrorMessage(messages.debugNoSourceFiles(ext));
+                return;
+            }
+
+            const compileArgs = [
+                ...splitCompilerFlags(compilerFlags),
+                ...targetFiles,
+                '-o',
+                outputTarget.commandPath,
+            ];
+            const progressLabel = mode === 'activeFile'
+                ? ctx.fileName
+                : `${path.basename(ctx.dirPath)} (${targetFiles.length} ${ctx.language === 'c' ? '.c' : '.cpp'})`;
+
+            const compileResult = await vscode.window.withProgress(
+                {
+                    location: vscode.ProgressLocation.Notification,
+                    title: messages.buildCompilingProgress(progressLabel),
+                    cancellable: false,
+                },
+                () => compileWithOutputChannel(compiler, compileArgs, ctx.dirPath, buildOutputChannel)
+            );
+
+            if (!compileResult.ok) {
+                buildOutputChannel.show(true);
+                if (compileResult.notFound) {
+                    vscode.window.showErrorMessage(messages.debugCompilerNotFound(compiler));
+                } else {
+                    vscode.window.showErrorMessage(messages.buildCompileFailed);
+                }
+                return;
+            }
+
+            await launchInExternalOrFallback(ctx.dirPath, outputTarget.commandPath, clearTerminal, focusTerminal, messages);
+            return;
+        }
+
+        const shellType = detectShellType(vscode.env.shell || '', process.platform);
+        const compileCommand = buildCompileCommand(
+            compiler,
+            compilerFlags,
+            mode,
+            ctx.fileName,
+            ctx.language,
+            outputTarget.commandPath,
+            shellType
+        );
+
+        if (runAfterCompile) {
+            const runCommand = buildRunCommand(outputTarget.commandPath, shellType);
+            await runCommandInIntegratedTerminal(
+                ctx.dirPath,
+                buildCompileAndRunCommand(compileCommand, runCommand, shellType),
+                shellType,
+                clearTerminal,
+                focusTerminal
+            );
+            maybeShowFirstTerminalRunTip(messages);
+        } else {
+            await runCommandInIntegratedTerminal(
+                ctx.dirPath,
+                buildCompileOnlyCommand(compileCommand, outputTarget.commandPath, shellType),
+                shellType,
+                clearTerminal,
+                focusTerminal
+            );
+        }
+    }
+
+    async function runExistingExecutable(mode: CompileMode) {
+        const config = vscode.workspace.getConfiguration('cpp-auto-runner');
+        const messages = getCurrentMessages(config);
+        const clearTerminal = config.get<boolean>('clearTerminal', true);
+        const focusTerminal = config.get<boolean>('focusTerminalOnRun', true);
+        const runInExternalTerminal = config.get<boolean>('runInExternalTerminal', false);
+        const outputDirectory = config.get<string>('outputDirectory', '');
+
+        const ctx = getActiveSourceContext(mode, config, messages);
+        if (!ctx) {
+            return;
+        }
+
+        const outputTarget = resolveOutputTarget(ctx.dirPath, ctx.baseOutputName, outputDirectory, process.platform);
+        const resolved = resolveExistingExecutable(outputTarget.outputDir, ctx.baseOutputName, process.platform);
+        if (!resolved.found) {
+            const choice = await vscode.window.showWarningMessage(
+                messages.executableNotFound(resolved.expectedBinaryName),
+                messages.compileAndRunAction
+            );
+            if (choice === messages.compileAndRunAction) {
+                await compileProject(mode, true);
+            }
+            return;
+        }
+
+        let runTargetPath = resolved.binaryName;
+        if (outputTarget.needsDirectoryCreation) {
+            const rel = path.relative(path.resolve(ctx.dirPath), resolved.fullPath);
+            runTargetPath = rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : resolved.fullPath;
+        }
+
+        if (runInExternalTerminal) {
+            await launchInExternalOrFallback(ctx.dirPath, runTargetPath, clearTerminal, focusTerminal, messages);
+            return;
+        }
+
+        const shellType = detectShellType(vscode.env.shell || '', process.platform);
+        await runCommandInIntegratedTerminal(
+            ctx.dirPath,
+            buildRunCommand(runTargetPath, shellType),
+            shellType,
+            clearTerminal,
+            focusTerminal
+        );
+        maybeShowFirstTerminalRunTip(messages);
+    }
+
+    function stopRunningProgram() {
+        const messages = getCurrentMessages();
+        if (activeTaskExecution) {
+            const execution = activeTaskExecution;
+            activeTaskExecution = undefined;
+            execution.terminate();
+            syncStopButtonState();
+            return;
+        }
+
+        if (!runnerTerminal || runnerTerminal.exitStatus !== undefined) {
+            syncStopButtonState();
+            void vscode.window.showInformationMessage(messages.noActiveTerminalToStop);
+            return;
+        }
+
+        runnerTerminal.show(false);
+        runnerTerminal.sendText('\u0003', false);
+
+        void vscode.window
+            .showInformationMessage(messages.stopSentNotice, messages.forceCloseTerminalAction)
+            .then(choice => {
+                if (choice === messages.forceCloseTerminalAction && runnerTerminal) {
+                    runnerTerminal.dispose();
+                    runnerTerminal = undefined;
+                    syncStopButtonState();
+                }
+            });
     }
 
     function collectBreakpointDescriptors(): BreakpointDescriptor[] {
@@ -450,9 +928,12 @@ export function activate(context: vscode.ExtensionContext) {
 
         const { compiler, compilerFlags } = getCompilerSettings(ctx.language, config);
         const debugFlags = config.get<string>('debugFlags', '-g -O0');
-        const outputBinary = getCompileOutputBinary(ctx.baseOutputName, process.platform);
-        const programPath = path.join(ctx.dirPath, outputBinary);
-        const compileArgs = buildDebugCompileArgs(compilerFlags, debugFlags, targetFiles, outputBinary);
+        const outputDirectory = config.get<string>('outputDirectory', '');
+        const outputTarget = resolveOutputTarget(ctx.dirPath, ctx.baseOutputName, outputDirectory, process.platform);
+        ensureOutputDirectory(outputTarget);
+
+        const programPath = outputTarget.fullPath;
+        const compileArgs = buildDebugCompileArgs(compilerFlags, debugFlags, targetFiles, outputTarget.commandPath);
         const progressLabel = mode === 'activeFile'
             ? ctx.fileName
             : `${path.basename(ctx.dirPath)} (${targetFiles.length} ${ctx.language === 'c' ? '.c' : '.cpp'})`;
@@ -463,11 +944,11 @@ export function activate(context: vscode.ExtensionContext) {
                 title: messages.debugCompilingProgress(progressLabel),
                 cancellable: false,
             },
-            () => compileForDebug(compiler, compileArgs, ctx.dirPath, debugOutputChannel)
+            () => compileWithOutputChannel(compiler, compileArgs, ctx.dirPath, buildOutputChannel)
         );
 
         if (!compileResult.ok) {
-            debugOutputChannel.show(true);
+            buildOutputChannel.show(true);
             if (compileResult.notFound) {
                 vscode.window.showErrorMessage(messages.debugCompilerNotFound(compiler));
             } else {
@@ -499,8 +980,8 @@ export function activate(context: vscode.ExtensionContext) {
 
         const configuredDebuggerPath = config.get<string>('debuggerPath', '');
         const sessionName = mode === 'activeFile'
-            ? `C++ Auto Runner: Debug ${ctx.fileName}`
-            : `C++ Auto Runner: Debug Folder (${outputBinary})`;
+            ? `C/C++ Quick Run & Debug: Debug ${ctx.fileName}`
+            : `C/C++ Quick Run & Debug: Debug Folder (${outputTarget.binaryName})`;
         const debugConfig = buildDebugConfiguration({
             adapter,
             sessionName,
@@ -534,6 +1015,8 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.commands.registerCommand('cpp-auto-runner.debugFolder', () => debugProject('allFiles')),
         vscode.commands.registerCommand('cpp-auto-runner.showDebugGuide', () => openGuidePanel('debug')),
         vscode.commands.registerCommand('cpp-auto-runner.showUsageGuide', () => openGuidePanel('setup')),
+        vscode.commands.registerCommand('cpp-auto-runner.stopProgram', () => stopRunningProgram()),
+        vscode.commands.registerCommand('cpp-auto-runner.openSetupWizard', () => openSetupWizardPanel()),
         vscode.commands.registerCommand('cpp-auto-runner.openSettings', () =>
             vscode.commands.executeCommand(
                 'workbench.action.openSettings',
@@ -541,13 +1024,24 @@ export function activate(context: vscode.ExtensionContext) {
             )
         )
     );
+
+    if (!context.globalState.get<boolean>(SETUP_COMPLETED_STATE_KEY, false)) {
+        openSetupWizardPanel();
+    }
 }
 
 export function deactivate() {
+    if (activeTaskExecution) {
+        activeTaskExecution.terminate();
+        activeTaskExecution = undefined;
+    }
     if (runnerTerminal) {
         runnerTerminal.dispose();
     }
     if (guidePanel) {
         guidePanel.dispose();
+    }
+    if (setupWizardPanel) {
+        setupWizardPanel.dispose();
     }
 }
