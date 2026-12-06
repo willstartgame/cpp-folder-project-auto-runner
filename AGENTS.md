@@ -4,12 +4,20 @@ Project-specific instructions for agents working in **C++ Folder Project Auto Ru
 
 ## Module Map
 
-- `src/extension.ts`: VS Code extension entry point (`activate` / `deactivate`), 4 status bar items (`Compile & Run File`, `Run File`, `Compile & Run Folder`, `Run Folder`), command registration, and reusable terminal management.
+- `src/extension.ts`: VS Code extension entry point (`activate` / `deactivate`), Editor Title Bar Run/Debug submenus + optional Status Bar items, command registration, reusable terminal & debug build output management, and unified Guide Center Webview.
 - `src/i18n.ts`: Runtime UI localization (`auto` / `en` / `zh-TW`), `resolveLanguage()`, and `getMessages()`.
 - `src/shellUtils.ts`: Pure cross-platform helpers (`detectShellType`, `escapePath`, `getCompileOutputBinary`, `resolveExistingExecutable`, `buildClearCommand`, `buildCdCommand`, `buildRunCommand`, `buildCompileAndRunCommand`). Keep terminal/filesystem logic here so it stays unit-testable without VS Code host.
-- `src/test/unit.test.ts`: Node built-in test suite (`node:test`) covering `i18n` and `shellUtils`.
+- `src/debugUtils.ts`: Pure zero-`launch.json` debug helpers (`splitCompilerFlags`, `collectCompileTargets`, `buildDebugCompileArgs`, `resolveDebuggerPath`, `selectDebugAdapter`, `buildDebugConfiguration`, `hasRelevantBreakpoint`).
+- `src/guideWebview.ts`: Bilingual interactive 3-tab HTML generator (`buildGuideWebviewHtml`) for the built-in Setup, Run & Debug Guide Center Webview (`setup` / `run` / `debug`).
+- `src/test/unit.test.ts`: Node built-in test suite (`node:test`) covering `i18n`, `shellUtils`, `debugUtils`, `guideWebview`, and manifest/localization checks.
 - `package.json`, `package.nls.json`, `package.nls.zh-tw.json`: Extension manifest and English / Traditional Chinese localization for Command Palette titles and Settings descriptions.
 - `ROADMAP.md`: Planned milestones and technical specs (`v0.2.0` C language support & compile-only buttons; `v0.3.0` incremental `.o` build cache for Folder mode).
+
+## Design Principles (Beginner-Friendly UX)
+
+- **Target audience**: Many users of this extension are C/C++ beginners who may not yet understand what compiling means, why `-g` debug symbols or breakpoints are needed, or how VS Code's debugger works.
+- **Plain-language guidance**: Keep all tooltips, notifications, error messages, and documentation clear, friendly, and self-explanatory in both `en` and `zh-TW`, avoiding unexplained compiler or debugger jargon.
+- **Non-blocking hints & actionable recovery**: When a user hits a common beginner stumbling block (e.g., starting Debug with no breakpoints set, missing a C/C++ debugger extension, or missing an executable), prefer non-blocking hints or warnings with one-click action buttons (such as opening the built-in Debug Guide, enabling `debugStopAtEntry`, or searching/installing the required extension) over terse errors or silent failures.
 
 ## Hard Constraints & Pitfalls
 

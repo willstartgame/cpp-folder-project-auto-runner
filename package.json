@@ -78,6 +78,36 @@
         "category": "%cmd.category%",
         "title": "%cmd.runOnlyFolder.title%",
         "icon": "$(run-all)"
+      },
+      {
+        "command": "cpp-auto-runner.debugActiveFile",
+        "category": "%cmd.category%",
+        "title": "%cmd.debugActiveFile.title%",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "cpp-auto-runner.debugFolder",
+        "category": "%cmd.category%",
+        "title": "%cmd.debugFolder.title%",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "cpp-auto-runner.showDebugGuide",
+        "category": "%cmd.category%",
+        "title": "%cmd.showDebugGuide.title%",
+        "icon": "$(book)"
+      },
+      {
+        "command": "cpp-auto-runner.openSettings",
+        "category": "%cmd.category%",
+        "title": "%cmd.openSettings.title%",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "cpp-auto-runner.showUsageGuide",
+        "category": "%cmd.category%",
+        "title": "%cmd.showUsageGuide.title%",
+        "icon": "$(book)"
       }
     ],
     "submenus": [
@@ -88,6 +118,19 @@
           "light": "./images/run-menu-light.svg",
           "dark": "./images/run-menu-dark.svg"
         }
+      },
+      {
+        "id": "cpp-auto-runner.debugMenu",
+        "label": "%submenu.debugMenu.label%",
+        "icon": {
+          "light": "./images/debug-menu-light.svg",
+          "dark": "./images/debug-menu-dark.svg"
+        }
+      },
+      {
+        "id": "cpp-auto-runner.moreMenu",
+        "label": "%submenu.moreMenu.label%",
+        "icon": "$(gear)"
       }
     ],
     "menus": {
@@ -95,7 +138,12 @@
         {
           "submenu": "cpp-auto-runner.runMenu",
           "when": "config.cpp-auto-runner.showEditorTitleMenu && (editorLangId == cpp || editorLangId == c)",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "submenu": "cpp-auto-runner.debugMenu",
+          "when": "config.cpp-auto-runner.showDebugEditorTitleMenu && (editorLangId == cpp || editorLangId == c)",
+          "group": "navigation@2"
         }
       ],
       "cpp-auto-runner.runMenu": [
@@ -122,6 +170,34 @@
         {
           "command": "cpp-auto-runner.runOnlyFolder",
           "group": "2_folder@3"
+        },
+        {
+          "submenu": "cpp-auto-runner.moreMenu",
+          "group": "3_tools@1"
+        }
+      ],
+      "cpp-auto-runner.moreMenu": [
+        {
+          "command": "cpp-auto-runner.openSettings",
+          "group": "1_settings@1"
+        },
+        {
+          "command": "cpp-auto-runner.showUsageGuide",
+          "group": "1_settings@2"
+        }
+      ],
+      "cpp-auto-runner.debugMenu": [
+        {
+          "command": "cpp-auto-runner.debugActiveFile",
+          "group": "1_file@1"
+        },
+        {
+          "command": "cpp-auto-runner.debugFolder",
+          "group": "2_folder@1"
+        },
+        {
+          "command": "cpp-auto-runner.showDebugGuide",
+          "group": "3_help@1"
         }
       ]
     },
@@ -143,32 +219,37 @@
         "cpp-auto-runner.compiler": {
           "type": "string",
           "default": "g++",
-          "description": "%config.compiler.description%"
+          "markdownDescription": "%config.compiler.markdownDescription%"
         },
         "cpp-auto-runner.compilerFlags": {
           "type": "string",
           "default": "-std=c++17 -Wall",
-          "description": "%config.compilerFlags.description%"
+          "markdownDescription": "%config.compilerFlags.markdownDescription%"
         },
         "cpp-auto-runner.cCompiler": {
           "type": "string",
           "default": "gcc",
-          "description": "%config.cCompiler.description%"
+          "markdownDescription": "%config.cCompiler.markdownDescription%"
         },
         "cpp-auto-runner.cCompilerFlags": {
           "type": "string",
           "default": "-std=c11 -Wall",
-          "description": "%config.cCompilerFlags.description%"
+          "markdownDescription": "%config.cCompilerFlags.markdownDescription%"
         },
         "cpp-auto-runner.outputName": {
           "type": "string",
           "default": "main",
-          "description": "%config.outputName.description%"
+          "markdownDescription": "%config.outputName.markdownDescription%"
         },
         "cpp-auto-runner.showEditorTitleMenu": {
           "type": "boolean",
           "default": true,
           "description": "%config.showEditorTitleMenu.description%"
+        },
+        "cpp-auto-runner.showDebugEditorTitleMenu": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showDebugEditorTitleMenu.description%"
         },
         "cpp-auto-runner.showStatusBarButtons": {
           "type": "boolean",
@@ -204,6 +285,46 @@
           "type": "boolean",
           "default": true,
           "description": "%config.showRunOnlyFolderButton.description%"
+        },
+        "cpp-auto-runner.showDebugActiveFileButton": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showDebugActiveFileButton.description%"
+        },
+        "cpp-auto-runner.showDebugFolderButton": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showDebugFolderButton.description%"
+        },
+        "cpp-auto-runner.debugFlags": {
+          "type": "string",
+          "default": "-g -O0",
+          "markdownDescription": "%config.debugFlags.markdownDescription%"
+        },
+        "cpp-auto-runner.debugStopAtEntry": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.debugStopAtEntry.description%"
+        },
+        "cpp-auto-runner.debuggerBackend": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "cppdbg",
+            "lldb"
+          ],
+          "enumDescriptions": [
+            "%config.debuggerBackend.auto%",
+            "%config.debuggerBackend.cppdbg%",
+            "%config.debuggerBackend.lldb%"
+          ],
+          "default": "auto",
+          "description": "%config.debuggerBackend.description%"
+        },
+        "cpp-auto-runner.debuggerPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.debuggerPath.markdownDescription%"
         },
         "cpp-auto-runner.saveAllBeforeRun": {
           "type": "boolean",
