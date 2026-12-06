@@ -10,7 +10,7 @@
 > Want VS Code to have one-click Compile & Run buttons just like a traditional C++ IDE?
 > Studying C++ OOP and want to quickly compile every file in a folder without wrestling with a `Makefile`?
 >
-> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, **C & C++** support (`.c` / `.cpp`), smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and dedicated status bar buttons to **Compile & Run**, **Compile Only**, or **Run without recompiling** for both single files and whole folders!
+> **This is the VS Code extension you've been looking for! Now presenting the cross-OS C++ Folder Project Auto Runner** — automatic file saving, **C & C++** support (`.c` / `.cpp`), smart shell detection (**PowerShell**, **CMD**, **Bash/Zsh/Fish**), and a clean **Editor Title Bar Play dropdown menu** (with optional bottom Status Bar buttons) to **Compile & Run**, **Compile Only**, or **Run without recompiling** for both single files and whole folders!
 
 ### 🎯 Use Cases & Limitations
 
@@ -38,8 +38,9 @@
 * **🗣️ Multi-Language UI (English Default / Auto-Detect / 繁體中文):**
   * Defaults to `auto`: automatically uses Traditional Chinese in `zh-TW`/`zh-HK` VS Code environments and English everywhere else.
   * Switchable anytime via `cpp-auto-runner.language` (`auto`, `en`, `zh-TW`) without reloading VS Code.
-* **⚙️ Customizable Status Bar:**
-  * Individually show or hide any of the 6 status bar buttons (the 2 compile-only buttons are hidden by default and always available in the Command Palette), plus customize C/C++ compilers, flags, output binary name, and terminal clearing.
+* **⚙️ Clean Editor Title Bar Menu & Optional Status Bar:**
+  * Displays a single collapsible **Play (`▶`) dropdown menu** in the top-right Editor Title Bar grouped into **File** and **Folder** actions (enabled by default).
+  * Prefer classic bottom-left buttons? Enable `cpp-auto-runner.showStatusBarButtons` in Settings and individually toggle any of the 6 status bar buttons, plus customize C/C++ compilers, flags, output binary name, and terminal clearing.
 
 ### 📦 Installation (from GitHub Releases `.vsix`)
 
@@ -55,12 +56,12 @@
 
 ### 🚀 How to Use & Shortcuts
 1. Open a folder containing C or C++ files and open a `.c` or `.cpp` file in VS Code.
-2. Use the status bar buttons (bottom-left), Command Palette, or shortcuts:
+2. Click the **`▶` Play dropdown icon** in the top-right Editor Title Bar (or use the Command Palette, shortcuts, or optional bottom-left status bar buttons):
    * **`▶ Compile & Run File`** (`Ctrl + F5`): Save, compile active `.c` / `.cpp`, and run.
-   * **`🔧 Compile File`** *(opt-in status bar button / Command Palette)*: Save and compile active `.c` / `.cpp` without running.
+   * **`🔧 Compile File`**: Save and compile active `.c` / `.cpp` without running.
    * **`▶ Run File`**: Run existing executable for active `.c` / `.cpp` without compiling.
    * **`▶ Compile & Run Folder`** (`Ctrl + Shift + F5`): Save, compile all `*.c` or `*.cpp` in the folder, and run.
-   * **`📦 Compile Folder`** *(opt-in status bar button / Command Palette)*: Save and compile all `*.c` or `*.cpp` in the folder without running.
+   * **`📦 Compile Folder`**: Save and compile all `*.c` or `*.cpp` in the folder without running.
    * **`▶ Run Folder`**: Run existing folder executable (`outputName`) without compiling.
 
 ### ⚙️ Settings
@@ -73,6 +74,8 @@ Search for `C++ Auto Runner` in VS Code **Settings** to customize the behavior:
 | `cpp-auto-runner.cCompiler` | string | `"gcc"` | C compiler command for `.c` files (e.g. `gcc`, `clang`). |
 | `cpp-auto-runner.cCompilerFlags` | string | `"-std=c11 -Wall"` | Additional C compiler flags (e.g. `-std=c11 -O2`). |
 | `cpp-auto-runner.outputName` | string | `"main"` | Output executable name for folder compilation (`.exe` is appended automatically on Windows). |
+| `cpp-auto-runner.showEditorTitleMenu` | boolean | `true` | Show the collapsible Play dropdown menu in the top-right Editor Title Bar for C/C++ files. |
+| `cpp-auto-runner.showStatusBarButtons` | boolean | `false` | Show action buttons on the bottom status bar (controlled individually by the `show*Button` settings below). |
 | `cpp-auto-runner.showRunActiveFileButton` | boolean | `true` | Show `Compile & Run File` button on the status bar. |
 | `cpp-auto-runner.showCompileOnlyActiveFileButton` | boolean | `false` | Show `Compile File` (no run) button on the status bar. |
 | `cpp-auto-runner.showRunOnlyActiveFileButton` | boolean | `true` | Show `Run File` (no compile) button on the status bar. |
@@ -106,7 +109,7 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 > 想讓 VS Code 像其他 C++ IDE 一樣，直接有編譯與執行按鈕？
 > 在學 C++ OOP，想快速編譯整個資料夾的所有檔案，但寫 `Makefile` 太麻煩？
 >
-> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、**完整支援 C 與 C++**（`.c` / `.cpp`）、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在狀態列直接提供單一檔案與整個資料夾的「**編譯並執行**」、「**僅編譯**」及「**不編譯直接執行**」按鈕！
+> **這就是你要的 VS Code 擴充功能！Now presenting 所有 OS 都通用的 C++ Folder Project Auto Runner** — 自動存檔、**完整支援 C 與 C++**（`.c` / `.cpp`）、跨平台偵測終端機（**PowerShell**、**CMD**、**Bash/Zsh/Fish**），並在編輯器右上角提供清爽的 **Play 摺疊下拉選單**（亦可於設定開啟底部狀態列按鈕），一次滿足單一檔案與整個資料夾的「**編譯並執行**」、「**僅編譯**」及「**不編譯直接執行**」！
 
 ### 🎯 使用情境與適用範圍
 
@@ -134,8 +137,9 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 * **🗣️ 多語系介面（預設英文 / 自動偵測 / 繁體中文）：**
   * 預設 `auto`：偵測到 VS Code 為繁體中文環境時顯示中文，其餘環境一律顯示英文。
   * 可於設定 `cpp-auto-runner.language` 隨時切換 `auto` / `en` / `zh-TW`，免重開立即生效。
-* **⚙️ 高度可自訂：**
-  * 狀態列 6 個按鈕皆可獨立開啟或隱藏（2 顆純編譯按鈕預設隱藏，可於設定打勾顯示，並隨時可從指令面板呼叫），並支援自訂 C/C++ 編譯器、編譯參數、輸出檔名與是否清空終端機。
+* **⚙️ 清爽的右上角摺疊選單與可選狀態列：**
+  * 預設於編輯器右上角顯示單一 **Play (`▶`) 摺疊下拉選單**，並將動作分為「單檔」與「資料夾」兩組，不再佔滿底部狀態列。
+  * 若習慣舊版底部狀態列按鈕，可於設定開啟 `cpp-auto-runner.showStatusBarButtons`，即可搭配下方 6 個獨立開關顯示所需按鈕，並支援自訂 C/C++ 編譯器、編譯參數、輸出檔名與是否清空終端機。
 
 ### 📦 安裝方式（從 GitHub Releases 下載 `.vsix`）
 
@@ -151,12 +155,12 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 
 ### 🚀 如何使用與快速鍵
 1. 用 VS Code 開啟包含 C 或 C++ 檔案的資料夾並打開一個 `.c` 或 `.cpp` 檔案。
-2. 點擊左下角狀態列按鈕、指令面板或使用快捷鍵：
+2. 點擊編輯器右上角的 **`▶` Play 下拉選單圖示**（或使用指令面板、快捷鍵，亦可於設定開啟底部狀態列按鈕）：
    * **`▶ 編譯並執行檔案`**（`Ctrl + F5`）：存檔 → 編譯當前 `.c` / `.cpp` → 執行。
-   * **`🔧 編譯檔案`** *（預設隱藏按鈕 / 指令面板）*：存檔 → 僅編譯當前 `.c` / `.cpp`（不執行）。
+   * **`🔧 編譯檔案`**：存檔 → 僅編譯當前 `.c` / `.cpp`（不執行）。
    * **`▶ 執行檔案`**：不編譯，直接執行當前 `.c` / `.cpp` 對應的既有執行檔。
    * **`▶ 編譯並執行資料夾`**（`Ctrl + Shift + F5`）：存檔 → 編譯資料夾所有 `*.c` 或 `*.cpp` → 執行。
-   * **`📦 編譯資料夾`** *（預設隱藏按鈕 / 指令面板）*：存檔 → 僅編譯資料夾所有 `*.c` 或 `*.cpp`（不執行）。
+   * **`📦 編譯資料夾`**：存檔 → 僅編譯資料夾所有 `*.c` 或 `*.cpp`（不執行）。
    * **`▶ 執行資料夾`**：不編譯，直接執行資料夾既有執行檔（預設 `main`）。
 
 ### ⚙️ 設定選項
@@ -169,6 +173,8 @@ Planned features and technical specifications are tracked in [ROADMAP.md](./ROAD
 | `cpp-auto-runner.cCompiler` | 字串 | `"gcc"` | C 語言編譯器指令，用於 `.c`（例如 `gcc`、`clang`）。 |
 | `cpp-auto-runner.cCompilerFlags` | 字串 | `"-std=c11 -Wall"` | C 語言編譯參數（例如 `-std=c11 -O2`）。 |
 | `cpp-auto-runner.outputName` | 字串 | `"main"` | 編譯整個資料夾時的執行檔主檔名（Windows 會自動補 `.exe`）。 |
+| `cpp-auto-runner.showEditorTitleMenu` | 布林值 | `true` | 是否在編輯器右上角標題列顯示 C/C++ 摺疊 Play 下拉選單。 |
+| `cpp-auto-runner.showStatusBarButtons` | 布林值 | `false` | 是否在底部狀態列顯示按鈕（開啟後由下方各別 `show*Button` 設定控制顯示項目）。 |
 | `cpp-auto-runner.showRunActiveFileButton` | 布林值 | `true` | 是否顯示「編譯並執行檔案」按鈕。 |
 | `cpp-auto-runner.showCompileOnlyActiveFileButton` | 布林值 | `false` | 是否顯示「編譯檔案（不執行）」按鈕。 |
 | `cpp-auto-runner.showRunOnlyActiveFileButton` | 布林值 | `true` | 是否顯示「執行檔案（不編譯）」按鈕。 |

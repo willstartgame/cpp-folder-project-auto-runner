@@ -222,3 +222,88 @@ describe('shellUtils', () => {
         }
     });
 });
+
+describe('manifest & localization', () => {
+    const repoRoot = path.resolve(__dirname, '..', '..');
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    const nlsEn = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.nls.json'), 'utf8')) as Record<string, unknown>;
+    const nlsZhTw = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.nls.zh-tw.json'), 'utf8')) as Record<string, unknown>;
+
+    function collectPlaceholderKeys(value: unknown, keys: Set<string>): void {
+        if (typeof value === 'string') {
+            const match = /^%([^%]+)%$/.exec(value);
+            if (match) {
+                keys.add(match[1]);
+            }
+            return;
+        }
+        if (Array.isArray(value)) {
+            for (const item of value) {
+                collectPlaceholderKeys(item, keys);
+            }
+            return;
+        }
+        if (value && typeof value === 'object') {
+            for (const propValue of Object.values(value)) {
+                collectPlaceholderKeys(propValue, keys);
+            }
+        }
+    }
+
+    test('defines editor/title Play submenu with grouped commands and command categories', () => {
+        const commands = pkg.contributes.commands as Array<{ command: string; category?: string }>;
+        assert.equal(commands.length, 6);
+        for (const cmd of commands) {
+            assert.equal(cmd.category, '%cmd.category%');
+        }
+
+        const submenus = pkg.contributes.submenus as Array<{ id: string; label: string; icon: string }>;
+        assert.deepEqual(submenus, [
+            {
+                id: 'cpp-auto-runner.runMenu',
+                label: '%submenu.runMenu.label%',
+                icon: '$(play)',
+            },
+        ]);
+
+        const editorTitleMenus = pkg.contributes.menus['editor/title'];
+        assert.deepEqual(editorTitleMenus, [
+            {
+                submenu: 'cpp-auto-runner.runMenu',
+                when: 'config.cpp-auto-runner.showEditorTitleMenu && (editorLangId == cpp || editorLangId == c)',
+                group: 'navigation',
+            },
+        ]);
+
+        const runMenuItems = pkg.contributes.menus['cpp-auto-runner.runMenu'];
+        assert.deepEqual(runMenuItems, [
+            { command: 'cpp-auto-runner.runActiveFile', group: '1_file@1' },
+            { command: 'cpp-auto-runner.compileOnlyActiveFile', group: '1_file@2' },
+            { command: 'cpp-auto-runner.runOnlyActiveFile', group: '1_file@3' },
+            { command: 'cpp-auto-runner.runFolder', group: '2_folder@1' },
+            { command: 'cpp-auto-runner.compileOnlyFolder', group: '2_folder@2' },
+            { command: 'cpp-auto-runner.runOnlyFolder', group: '2_folder@3' },
+        ]);
+    });
+
+    test('sets expected defaults for showEditorTitleMenu and showStatusBarButtons', () => {
+        const props = pkg.contributes.configuration.properties;
+        assert.equal(props['cpp-auto-runner.showEditorTitleMenu'].type, 'boolean');
+        assert.equal(props['cpp-auto-runner.showEditorTitleMenu'].default, true);
+        assert.equal(props['cpp-auto-runner.showStatusBarButtons'].type, 'boolean');
+        assert.equal(props['cpp-auto-runner.showStatusBarButtons'].default, false);
+    });
+
+    test('resolves every package.json localization placeholder in package.nls.json and package.nls.zh-tw.json', () => {
+        const keys = new Set<string>();
+        collectPlaceholderKeys(pkg, keys);
+        assert.ok(keys.size > 0);
+
+        for (const key of keys) {
+            const enVal = nlsEn[key];
+            const zhVal = nlsZhTw[key];
+            assert.ok(typeof enVal === 'string' && enVal.trim().length > 0, `Missing or empty en NLS key: ${key}`);
+            assert.ok(typeof zhVal === 'string' && zhVal.trim().length > 0, `Missing or empty zh-TW NLS key: ${key}`);
+        }
+    });
+});

@@ -64,8 +64,9 @@ export function activate(context: vscode.ExtensionContext) {
         const editor = vscode.window.activeTextEditor;
         const config = vscode.workspace.getConfiguration('cpp-auto-runner');
         const messages = getCurrentMessages(config);
+        const showStatusBarButtons = config.get<boolean>('showStatusBarButtons', false);
 
-        if (editor && isSupportedLanguage(editor.document.languageId)) {
+        if (showStatusBarButtons && editor && isSupportedLanguage(editor.document.languageId)) {
             const lang = editor.document.languageId;
 
             statusBarCompileRunFile.text = messages.compileRunFileText;

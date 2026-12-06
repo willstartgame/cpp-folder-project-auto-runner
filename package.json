@@ -45,35 +45,83 @@
     "commands": [
       {
         "command": "cpp-auto-runner.runActiveFile",
+        "category": "%cmd.category%",
         "title": "%cmd.runActiveFile.title%",
         "icon": "$(play)"
       },
       {
         "command": "cpp-auto-runner.compileOnlyActiveFile",
+        "category": "%cmd.category%",
         "title": "%cmd.compileOnlyActiveFile.title%",
         "icon": "$(tools)"
       },
       {
         "command": "cpp-auto-runner.runOnlyActiveFile",
+        "category": "%cmd.category%",
         "title": "%cmd.runOnlyActiveFile.title%",
         "icon": "$(debug-start)"
       },
       {
         "command": "cpp-auto-runner.runFolder",
+        "category": "%cmd.category%",
         "title": "%cmd.runFolder.title%",
         "icon": "$(play-all)"
       },
       {
         "command": "cpp-auto-runner.compileOnlyFolder",
+        "category": "%cmd.category%",
         "title": "%cmd.compileOnlyFolder.title%",
         "icon": "$(package)"
       },
       {
         "command": "cpp-auto-runner.runOnlyFolder",
+        "category": "%cmd.category%",
         "title": "%cmd.runOnlyFolder.title%",
         "icon": "$(run-all)"
       }
     ],
+    "submenus": [
+      {
+        "id": "cpp-auto-runner.runMenu",
+        "label": "%submenu.runMenu.label%",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "submenu": "cpp-auto-runner.runMenu",
+          "when": "config.cpp-auto-runner.showEditorTitleMenu && (editorLangId == cpp || editorLangId == c)",
+          "group": "navigation"
+        }
+      ],
+      "cpp-auto-runner.runMenu": [
+        {
+          "command": "cpp-auto-runner.runActiveFile",
+          "group": "1_file@1"
+        },
+        {
+          "command": "cpp-auto-runner.compileOnlyActiveFile",
+          "group": "1_file@2"
+        },
+        {
+          "command": "cpp-auto-runner.runOnlyActiveFile",
+          "group": "1_file@3"
+        },
+        {
+          "command": "cpp-auto-runner.runFolder",
+          "group": "2_folder@1"
+        },
+        {
+          "command": "cpp-auto-runner.compileOnlyFolder",
+          "group": "2_folder@2"
+        },
+        {
+          "command": "cpp-auto-runner.runOnlyFolder",
+          "group": "2_folder@3"
+        }
+      ]
+    },
     "keybindings": [
       {
         "command": "cpp-auto-runner.runActiveFile",
@@ -113,6 +161,16 @@
           "type": "string",
           "default": "main",
           "description": "%config.outputName.description%"
+        },
+        "cpp-auto-runner.showEditorTitleMenu": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showEditorTitleMenu.description%"
+        },
+        "cpp-auto-runner.showStatusBarButtons": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showStatusBarButtons.description%"
         },
         "cpp-auto-runner.showRunActiveFileButton": {
           "type": "boolean",
