@@ -257,14 +257,23 @@ describe('manifest & localization', () => {
             assert.equal(cmd.category, '%cmd.category%');
         }
 
-        const submenus = pkg.contributes.submenus as Array<{ id: string; label: string; icon: string }>;
+        const submenus = pkg.contributes.submenus as Array<{
+            id: string;
+            label: string;
+            icon: { light: string; dark: string };
+        }>;
         assert.deepEqual(submenus, [
             {
                 id: 'cpp-auto-runner.runMenu',
                 label: '%submenu.runMenu.label%',
-                icon: '$(play)',
+                icon: {
+                    light: './images/run-menu-light.svg',
+                    dark: './images/run-menu-dark.svg',
+                },
             },
         ]);
+        assert.ok(fs.existsSync(path.join(repoRoot, submenus[0].icon.light)));
+        assert.ok(fs.existsSync(path.join(repoRoot, submenus[0].icon.dark)));
 
         const editorTitleMenus = pkg.contributes.menus['editor/title'];
         assert.deepEqual(editorTitleMenus, [

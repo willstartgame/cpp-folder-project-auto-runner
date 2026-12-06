@@ -4,7 +4,7 @@ All notable changes to the "cpp-folder-project-auto-runner" extension are docume
 
 ## [Unreleased]
 ### Added
-- **Collapsible Editor Title Bar Play Submenu:** Added a dedicated `cpp-auto-runner.runMenu` (`$(play)`) dropdown submenu in `editor/title` (`navigation` group) for C/C++ editors, grouping all 6 actions cleanly into **File** and **Folder** sections.
+- **Collapsible Editor Title Bar Play Submenu:** Added a dedicated `cpp-auto-runner.runMenu` dropdown submenu in `editor/title` (`navigation` group) with custom light/dark `C + Play` SVG icons (`images/run-menu-light.svg`, `images/run-menu-dark.svg`) for C/C++ editors, grouping all 6 actions cleanly into **File** and **Folder** sections.
 - **UI Visibility Toggles:** Added `cpp-auto-runner.showEditorTitleMenu` (default `true`) to toggle the top-right Play dropdown, and `cpp-auto-runner.showStatusBarButtons` (default `false`) as a master switch for the bottom status bar buttons while preserving all 6 individual `show*Button` preferences.
 
 ### Changed

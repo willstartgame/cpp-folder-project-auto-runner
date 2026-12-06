@@ -84,7 +84,10 @@
       {
         "id": "cpp-auto-runner.runMenu",
         "label": "%submenu.runMenu.label%",
-        "icon": "$(play)"
+        "icon": {
+          "light": "./images/run-menu-light.svg",
+          "dark": "./images/run-menu-dark.svg"
+        }
       }
     ],
     "menus": {
